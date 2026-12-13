@@ -1,50 +1,42 @@
 <?php
 
-use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\MahasiswaController;
-use App\Http\Controllers\ProductController;
-use App\Http\Controllers\SapaController;
+use App\Http\Controllers\Plugit\PlugitAuthController;
+use App\Http\Controllers\Plugit\PlugitCaseController;
+use App\Http\Controllers\Plugit\PlugitDashboardController;
+use App\Http\Controllers\Plugit\PlugitMaterialController;
+use App\Http\Controllers\Plugit\PlugitPlayerController;
 use Illuminate\Support\Facades\Route;
 
+// Halaman utama langsung diarahkan ke panel PLUG IT
 Route::get('/', function () {
-    return view('pages.beranda');
+    return redirect('/plugit');
 });
 
-Route::get('/mahasiswa', [MahasiswaController::class, 'index']);
+// Panel Admin Game AR PLUG IT (terhubung ke database & REST API Unity)
+Route::prefix('plugit')->name('plugit.')->group(function () {
+    Route::get('/login', [PlugitAuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [PlugitAuthController::class, 'login'])->name('login.submit');
+    Route::post('/logout', [PlugitAuthController::class, 'logout'])->name('logout');
 
-Route::get('/about', function () {
-    return view('pages.about', [
-        'nama'  => 'Althea Meva Sasikirana',
-        'kelas' => 'D4SM 48-02',
-        'nim'   => '707082400012',
-    ]);
+    Route::middleware('plugit.admin')->group(function () {
+        Route::get('/', [PlugitDashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/players', [PlugitPlayerController::class, 'index'])->name('players.index');
+        Route::delete('/players/{id}', [PlugitPlayerController::class, 'destroyPlayer'])->name('players.destroy');
+        Route::delete('/progress/{id}', [PlugitPlayerController::class, 'destroyProgress'])->name('progress.destroy');
+
+        Route::get('/materials', [PlugitMaterialController::class, 'index'])->name('materials.index');
+        Route::get('/materials/create', [PlugitMaterialController::class, 'create'])->name('materials.create');
+        Route::post('/materials', [PlugitMaterialController::class, 'store'])->name('materials.store');
+        Route::get('/materials/{id}/edit', [PlugitMaterialController::class, 'edit'])->name('materials.edit');
+        Route::put('/materials/{id}', [PlugitMaterialController::class, 'update'])->name('materials.update');
+        Route::delete('/materials/{id}', [PlugitMaterialController::class, 'destroy'])->name('materials.destroy');
+
+        Route::get('/cases', [PlugitCaseController::class, 'index'])->name('cases.index');
+        Route::get('/cases/create', [PlugitCaseController::class, 'create'])->name('cases.create');
+        Route::post('/cases', [PlugitCaseController::class, 'store'])->name('cases.store');
+        Route::get('/cases/{id}/edit', [PlugitCaseController::class, 'edit'])->name('cases.edit');
+        Route::put('/cases/{id}', [PlugitCaseController::class, 'update'])->name('cases.update');
+        Route::delete('/cases/{id}', [PlugitCaseController::class, 'destroy'])->name('cases.destroy');
+    });
 });
-
-Route::view('/contact', 'pages.contact');
-
-// untuk menampilkan data dari database
-Route::get('/product', [ProductController::class, 'index']);
-
-// menampilkan halaman form insert data (wajib di atas /product/{id})
-Route::get('/product/addProduct', [ProductController::class, 'addProduct']);
-
-// memasukkan data dari form ke dalam database
-Route::post('/product', [ProductController::class, 'store']);
-
-// menampilkan detail data produk berdasarkan id tertentu
-Route::get('/product/{id}', [ProductController::class, 'show']);
-
-// menampilkan halaman form untuk merubah data
-Route::get('/product/{id}/edit', [ProductController::class, 'edit']);
-
-// menyimpan data yang sudah dirubah pada form edit
-Route::put('/product/{id}', [ProductController::class, 'update']);
-
-// menghapus data berdasarkan id yang dipilih
-Route::delete('/product/{id}', [ProductController::class, 'destroy']);
-
-// routing resource controller untuk kategori produk (dibuat di B.3)
-Route::resource('/category', CategoryController::class);
-
-// Dari latihan Modul 7
-Route::get('/sapa', [SapaController::class, 'index']);

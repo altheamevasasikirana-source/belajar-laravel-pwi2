@@ -1,22 +1,32 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\Plugit\AuthApiController;
+use App\Http\Controllers\Api\Plugit\CaseApiController;
+use App\Http\Controllers\Api\Plugit\MaterialApiController;
+use App\Http\Controllers\Api\Plugit\ProgressApiController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Api\ProductApiController;
-use App\Http\Controllers\Api\CategoryApiController;
 
-// 1. Endpoint sederhana untuk memastikan REST API berjalan
+// Endpoint kesehatan REST API PLUG IT
 Route::get('/test', function () {
     return response()->json([
         'success' => true,
-        'message' => 'REST API Laravel 12 PWI2 berhasil berjalan!',
+        'message' => 'REST API PLUG IT berhasil berjalan!',
     ], 200);
 });
 
-// 2. Endpoint REST API Produk (Tabel products - Model Product)
-Route::get('/products', [ProductApiController::class, 'index'])->name('api.products.index');
-Route::get('/products/{id}', [ProductApiController::class, 'show'])->name('api.products.show');
+// Endpoint REST API Game AR PLUG IT (Unity <-> Laravel)
+Route::prefix('plugit')->name('api.plugit.')->group(function () {
+    Route::post('/register', [AuthApiController::class, 'register'])->name('register');
+    Route::post('/login', [AuthApiController::class, 'login'])->name('login');
 
-// 3. Endpoint REST API Kategori Produk (Tabel category_product - Model CategoryProduct)
-Route::get('/categories', [CategoryApiController::class, 'index'])->name('api.categories.index');
-Route::get('/categories/{id}', [CategoryApiController::class, 'show'])->name('api.categories.show');
+    Route::get('/materials', [MaterialApiController::class, 'index'])->name('materials.index');
+    Route::get('/materials/{id}', [MaterialApiController::class, 'show'])->name('materials.show');
+    Route::get('/cases', [CaseApiController::class, 'index'])->name('cases.index');
+
+    Route::middleware('plugit.token')->group(function () {
+        Route::get('/me', [AuthApiController::class, 'me'])->name('me');
+        Route::post('/logout', [AuthApiController::class, 'logout'])->name('logout');
+        Route::get('/progress', [ProgressApiController::class, 'index'])->name('progress.index');
+        Route::post('/progress', [ProgressApiController::class, 'store'])->name('progress.store');
+    });
+});
