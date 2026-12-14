@@ -27,26 +27,20 @@ class PlugitCaseController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'case_code' => 'required|string|max:50|alpha_dash|unique:game_cases,case_code',
-            'title' => 'required|string|max:150',
-            'description' => 'nullable|string',
-            'available_endings_text' => 'nullable|string|max:500',
-        ], [
-            'case_code.required' => 'Kode kasus wajib diisi (misal: KASUS-01).',
-            'case_code.unique' => 'Kode kasus sudah digunakan.',
-            'title.required' => 'Judul kasus wajib diisi.',
-        ]);
+        $validated = $this->validateCase($request);
 
         GameCase::create([
             'case_code' => strtoupper($validated['case_code']),
+            'marker_name' => $validated['marker_name'] ?? null,
             'title' => $validated['title'],
+            'object_3d_name' => $validated['object_3d_name'] ?? null,
             'description' => $validated['description'] ?? null,
+            'info_text' => $validated['info_text'] ?? null,
             'available_endings' => $this->parseEndings($request->input('available_endings_text')),
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        return redirect('/plugit/cases')->with('message', 'Kasus berhasil ditambahkan.');
+        return redirect('/plugit/cases')->with('message', 'Kasus buku AR berhasil ditambahkan.');
     }
 
     public function edit($id)
@@ -62,27 +56,20 @@ class PlugitCaseController extends Controller
     public function update(Request $request, $id)
     {
         $gameCase = GameCase::findOrFail($id);
-
-        $validated = $request->validate([
-            'case_code' => 'required|string|max:50|alpha_dash|unique:game_cases,case_code,' . $gameCase->id,
-            'title' => 'required|string|max:150',
-            'description' => 'nullable|string',
-            'available_endings_text' => 'nullable|string|max:500',
-        ], [
-            'case_code.required' => 'Kode kasus wajib diisi.',
-            'case_code.unique' => 'Kode kasus sudah digunakan.',
-            'title.required' => 'Judul kasus wajib diisi.',
-        ]);
+        $validated = $this->validateCase($request, $gameCase->id);
 
         $gameCase->update([
             'case_code' => strtoupper($validated['case_code']),
+            'marker_name' => $validated['marker_name'] ?? null,
             'title' => $validated['title'],
+            'object_3d_name' => $validated['object_3d_name'] ?? null,
             'description' => $validated['description'] ?? null,
+            'info_text' => $validated['info_text'] ?? null,
             'available_endings' => $this->parseEndings($request->input('available_endings_text')),
             'is_active' => $request->boolean('is_active'),
         ]);
 
-        return redirect('/plugit/cases')->with('message', 'Kasus berhasil diperbarui.');
+        return redirect('/plugit/cases')->with('message', 'Kasus buku AR berhasil diperbarui.');
     }
 
     public function destroy($id)
@@ -91,6 +78,25 @@ class PlugitCaseController extends Controller
         $gameCase->delete();
 
         return redirect('/plugit/cases')->with('message', 'Kasus berhasil dihapus.');
+    }
+
+    private function validateCase(Request $request, ?int $ignoreId = null): array
+    {
+        $uniqueRule = 'unique:game_cases,case_code' . ($ignoreId ? ',' . $ignoreId : '');
+
+        return $request->validate([
+            'case_code' => ['required', 'string', 'max:50', 'alpha_dash', $uniqueRule],
+            'marker_name' => 'nullable|string|max:100',
+            'title' => 'required|string|max:150',
+            'object_3d_name' => 'nullable|string|max:150',
+            'description' => 'nullable|string',
+            'info_text' => 'nullable|string',
+            'available_endings_text' => 'nullable|string|max:500',
+        ], [
+            'case_code.required' => 'Kode kasus wajib diisi (misal: KASUS-01).',
+            'case_code.unique' => 'Kode kasus sudah digunakan.',
+            'title.required' => 'Judul kasus wajib diisi.',
+        ]);
     }
 
     private function parseEndings(?string $text): ?array

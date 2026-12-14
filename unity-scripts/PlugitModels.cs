@@ -78,10 +78,21 @@ namespace PlugIt.Api
     {
         public int id;
         public string case_code;
+        public string marker_name;
         public string title;
+        public string object_3d_name;
         public string description;
+        public string info_text;
         public string[] available_endings;
         public bool is_active;
+    }
+
+    [Serializable]
+    public class CaseSingleResponse
+    {
+        public bool success;
+        public string message;
+        public CaseItem data;
     }
 
     [Serializable]

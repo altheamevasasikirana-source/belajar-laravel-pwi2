@@ -22,6 +22,7 @@ Route::prefix('plugit')->name('api.plugit.')->group(function () {
     Route::get('/materials', [MaterialApiController::class, 'index'])->name('materials.index');
     Route::get('/materials/{id}', [MaterialApiController::class, 'show'])->name('materials.show');
     Route::get('/cases', [CaseApiController::class, 'index'])->name('cases.index');
+    Route::get('/cases/{codeOrId}', [CaseApiController::class, 'show'])->name('cases.show');
 
     Route::middleware('plugit.token')->group(function () {
         Route::get('/me', [AuthApiController::class, 'me'])->name('me');

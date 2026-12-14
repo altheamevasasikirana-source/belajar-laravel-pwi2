@@ -48,11 +48,16 @@ class PlugitIntegrationTest extends TestCase
             ->assertJsonPath('success', true)
             ->assertJsonCount(1, 'data');
 
-        // Ambil kasus aktif
+        // Ambil kasus aktif (3 kasus buku AR)
         $casesResponse = $this->getJson('/api/plugit/cases');
         $casesResponse->assertStatus(200)
             ->assertJsonPath('success', true)
-            ->assertJsonCount(2, 'data');
+            ->assertJsonCount(3, 'data');
+
+        // Ambil detail 1 kasus untuk Button Informasi 3D
+        $caseDetailResponse = $this->getJson('/api/plugit/cases/KASUS-01');
+        $caseDetailResponse->assertStatus(200)
+            ->assertJsonPath('data.marker_name', 'Marker_Kasus_1');
 
         // Simpan progres kasus
         $saveProgressResponse = $this->withHeader('Authorization', 'Bearer ' . $token)
@@ -125,14 +130,18 @@ class PlugitIntegrationTest extends TestCase
         // Tambah & hapus kasus
         $this->post('/plugit/cases', [
             'case_code' => 'KASUS-99',
+            'marker_name' => 'Marker_Kasus_99',
             'title' => 'Kasus Uji',
+            'object_3d_name' => 'Objek 3D Uji',
             'description' => 'Deskripsi kasus uji',
+            'info_text' => 'Penjelasan lengkap untuk Button Informasi 3D.',
             'available_endings_text' => 'Ending A, Ending B',
             'is_active' => '1',
         ])->assertRedirect('/plugit/cases');
 
         $case = GameCase::where('case_code', 'KASUS-99')->firstOrFail();
         $this->assertEquals(['Ending A', 'Ending B'], $case->available_endings);
+        $this->assertEquals('Penjelasan lengkap untuk Button Informasi 3D.', $case->info_text);
 
         // Hapus pemain beserta progresnya
         $this->assertDatabaseHas('player_progress', ['user_id' => $player->id]);

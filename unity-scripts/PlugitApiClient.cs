@@ -193,6 +193,33 @@ namespace PlugIt.Api
             ));
         }
 
+        /// <summary>
+        /// Ambil detail 1 kasus beserta info_text untuk Button Informasi 3D berdasarkan case_code (misal "KASUS-01") atau marker_name.
+        /// </summary>
+        public void GetCaseDetail(string caseCodeOrMarker, Action<CaseItem> onSuccess, Action<string> onError)
+        {
+            string escaped = UnityWebRequest.EscapeURL(caseCodeOrMarker);
+            StartCoroutine(SendJsonRequest(
+                $"{baseUrl}/cases/{escaped}",
+                "GET",
+                null,
+                false,
+                json =>
+                {
+                    var res = JsonUtility.FromJson<CaseSingleResponse>(json);
+                    if (res != null && res.success && res.data != null)
+                    {
+                        onSuccess?.Invoke(res.data);
+                    }
+                    else
+                    {
+                        onError?.Invoke(res != null ? res.message : "Gagal memuat detail kasus.");
+                    }
+                },
+                onError
+            ));
+        }
+
         public void GetMyProgress(Action<ProgressItem[]> onSuccess, Action<string> onError)
         {
             StartCoroutine(SendJsonRequest(

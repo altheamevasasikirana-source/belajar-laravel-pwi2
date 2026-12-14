@@ -9,8 +9,11 @@ class GameCase extends Model
 {
     protected $fillable = [
         'case_code',
+        'marker_name',
         'title',
+        'object_3d_name',
         'description',
+        'info_text',
         'available_endings',
         'is_active',
     ];

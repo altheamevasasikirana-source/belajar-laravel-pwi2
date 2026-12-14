@@ -22,6 +22,10 @@ namespace PlugIt.Examples
         [SerializeField] private Text materiContentText;
         [SerializeField] private RawImage materiImage;
 
+        [Header("Contoh Panel Button Informasi 3D")]
+        [SerializeField] private Text infoTitleText;
+        [SerializeField] private Text infoDetailText;
+
         public void OnClickLogin()
         {
             apiClient.Login(
@@ -75,8 +79,33 @@ namespace PlugIt.Examples
         }
 
         /// <summary>
-        /// Panggil method ini saat pemain menyelesaikan kasus AR di Unity.
-        /// Contoh: OnCaseCompleted("KASUS-01", "Ending Aman", "Selesai dalam 45 detik");
+        /// Panggil method ini saat pemain menekan Button Informasi pada objek 3D yang sedang di-scan.
+        /// Contoh: OnClickInfoButton("KASUS-01") atau pakai marker_name ("Marker_Kasus_1").
+        /// </summary>
+        public void OnClickInfoButton(string caseCodeOrMarker)
+        {
+            apiClient.GetCaseDetail(
+                caseCodeOrMarker,
+                caseItem =>
+                {
+                    if (infoTitleText != null) infoTitleText.text = caseItem.title;
+                    if (infoDetailText != null)
+                    {
+                        infoDetailText.text = !string.IsNullOrEmpty(caseItem.info_text)
+                            ? caseItem.info_text
+                            : caseItem.description;
+                    }
+                },
+                error =>
+                {
+                    statusText.text = $"Gagal memuat info 3D: {error}";
+                }
+            );
+        }
+
+        /// <summary>
+        /// Panggil method ini saat pemain menyelesaikan interaksi AR (scan / baca info / simpan foto).
+        /// Contoh: OnCaseCompleted("KASUS-01", "Sudah Foto AR", "Foto dengan frame disimpan ke galeri");
         /// </summary>
         public void OnCaseCompleted(string caseCode, string endingAchieved, string notes = "")
         {

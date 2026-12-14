@@ -43,16 +43,16 @@ class PlugitSeeder extends Seeder
             ],
             [
                 'category' => 'kartu',
-                'title' => 'Kartu Marker AR - MCB & Panel Listrik',
-                'content' => 'Arahkan kamera ke kartu marker MCB untuk melihat simulasi aliran arus dan cara memutus daya saat terjadi korsleting.',
+                'title' => 'Panduan Halaman Marker Buku AR',
+                'content' => 'Setiap halaman kasus pada buku memiliki marker AR. Scan halaman buku untuk memunculkan objek 3D, gunakan tombol 360° untuk memutar objek, tombol Informasi untuk membaca penjelasan, dan tombol Foto untuk menyimpan momen dengan frame ke galeri HP.',
                 'image_path' => null,
                 'sort_order' => 1,
                 'is_active' => true,
             ],
             [
                 'category' => 'tutorial',
-                'title' => 'Cara Memindai Marker AR di PLUG IT',
-                'content' => '1. Pilih tab Kamera AR. 2. Arahkan kamera ke kartu marker di permukaan datar dengan cahaya cukup. 3. Ikuti instruksi pada kasus.',
+                'title' => 'Cara Menggunakan Fitur 360°, Informasi, dan Foto',
+                'content' => '1. Arahkan kamera ke halaman buku kasus. 2. Setelah objek 3D muncul, tekan tombol 360° untuk melihat sekeliling objek. 3. Tekan tombol Informasi untuk membaca penjelasan 3D. 4. Tekan tombol Foto + pilih Frame untuk menyimpan gambar ke galeri Android.',
                 'image_path' => null,
                 'sort_order' => 1,
                 'is_active' => true,
@@ -66,31 +66,52 @@ class PlugitSeeder extends Seeder
             );
         }
 
-        $case1 = GameCase::updateOrCreate(
-            ['case_code' => 'KASUS-01'],
+        $cases = [
             [
+                'case_code' => 'KASUS-01',
+                'marker_name' => 'Marker_Kasus_1',
                 'title' => 'Kasus 1: Stop Kontak Overload',
-                'description' => 'Simulasi penggunaan terminal listrik bertumpuk di ruang belajar.',
-                'available_endings' => ['Ending Aman', 'Ending Korsleting'],
+                'object_3d_name' => 'Objek 3D Stop Kontak Bertumpuk',
+                'description' => 'Halaman buku 1 menampilkan simulasi 3D stop kontak dengan beban steker berlebih.',
+                'info_text' => 'Penjelasan 3D Kasus 1: Menumpuk banyak steker pada satu stop kontak dapat menyebabkan panas berlebih (overload) dan memicu korsleting. Gunakan tombol 360° untuk mengamati titik panas di sekitar terminal dan cabut perangkat yang tidak digunakan.',
+                'available_endings' => ['Sudah Scan 3D', 'Sudah Baca Informasi', 'Sudah Foto AR'],
                 'is_active' => true,
-            ]
-        );
-
-        GameCase::updateOrCreate(
-            ['case_code' => 'KASUS-02'],
+            ],
             [
+                'case_code' => 'KASUS-02',
+                'marker_name' => 'Marker_Kasus_2',
                 'title' => 'Kasus 2: Kabel Terkelupas di Ruang Tamu',
-                'description' => 'Identifikasi bahaya kabel rusak dan langkah penanganan pertama.',
-                'available_endings' => ['Ending Tepat', 'Ending Kurang Tepat'],
+                'object_3d_name' => 'Objek 3D Kabel Listrik Terkelupas',
+                'description' => 'Halaman buku 2 menampilkan objek 3D kabel listrik yang isolasinya rusak.',
+                'info_text' => 'Penjelasan 3D Kasus 2: Kabel yang terkelupas memperlihatkan inti tembaga bertegangan listrik sehingga berisiko menyebabkan sengatan listrik maupun percikan api. Putar objek 360° untuk melihat bagian isolasi yang rusak dan segera ganti atau lapisi dengan isolasi listrik yang aman.',
+                'available_endings' => ['Sudah Scan 3D', 'Sudah Baca Informasi', 'Sudah Foto AR'],
                 'is_active' => true,
-            ]
-        );
+            ],
+            [
+                'case_code' => 'KASUS-03',
+                'marker_name' => 'Marker_Kasus_3',
+                'title' => 'Kasus 3: Panel MCB & Pemutus Arus',
+                'object_3d_name' => 'Objek 3D Panel MCB Rumah',
+                'description' => 'Halaman buku 3 menampilkan objek 3D panel MCB beserta jalur pengaman arus.',
+                'info_text' => 'Penjelasan 3D Kasus 3: MCB (Miniature Circuit Breaker) berfungsi memutus aliran listrik secara otomatis saat terjadi beban berlebih atau hubungan singkat. Putar tampilan 360° untuk melihat posisi saklar MCB dan jalur distribusi listrik di dalam panel.',
+                'available_endings' => ['Sudah Scan 3D', 'Sudah Baca Informasi', 'Sudah Foto AR'],
+                'is_active' => true,
+            ],
+        ];
+
+        $caseModels = [];
+        foreach ($cases as $caseData) {
+            $caseModels[$caseData['case_code']] = GameCase::updateOrCreate(
+                ['case_code' => $caseData['case_code']],
+                $caseData
+            );
+        }
 
         PlayerProgress::updateOrCreate(
-            ['user_id' => $player->id, 'game_case_id' => $case1->id],
+            ['user_id' => $player->id, 'game_case_id' => $caseModels['KASUS-01']->id],
             [
-                'ending_achieved' => 'Ending Aman',
-                'notes' => 'Berhasil mencabut beban berlebih sebelum MCB turun.',
+                'ending_achieved' => 'Sudah Foto AR',
+                'notes' => 'Berhasil scan 3D, cek 360°, baca informasi, dan simpan foto frame ke galeri.',
                 'played_at' => now(),
             ]
         );
