@@ -35,24 +35,40 @@ class PlugitSeeder extends Seeder
         $materials = [
             [
                 'category' => 'belajar',
-                'title' => 'Pengenalan Keamanan Kelistrikan & Stop Kontak',
-                'content' => 'Pastikan tangan dalam kondisi kering sebelum menyentuh stop kontak dan jangan menumpuk terlalu banyak steker pada satu terminal.',
+                'title' => 'Mekanisme Pembekuan Darah (4 Tahap)',
+                'content' => "1. Pembuluh menyempit (Vaso mengerut sekitar 30 menit untuk mengurangi darah keluar).\n2. Sumbat sementara (Sekitar 15 detik hingga 3 menit, Lemi/vWF menempelkan Plug/trombosit ke dinding luka).\n3. Jaring penguat (Trombin mengubah benang menjadi Fibrin untuk mengunci sumbat luka).\n4. Pengerutan dan perbaikan (Tepi pembuluh mendekat, sel memperbaiki dinding, dan luka menutup).",
                 'image_path' => null,
                 'sort_order' => 1,
                 'is_active' => true,
             ],
             [
+                'category' => 'belajar',
+                'title' => 'Kenalan dengan Tokoh Pembekuan Darah',
+                'content' => "Plug: keping penambal luka (trombosit) yang dibuat di sumsum tulang.\nVaso: dinding pembuluh darah yang mengerut saat terluka.\nLemi: lem darah (vWF) yang menempelkan Plug ke dinding luka.\nTiri: pemicu luka dari jaringan yang rusak.\nTrombin: pemberi aba-aba yang membentuk benang penguat.\nFibrin: benang penguat yang menjalin jaring pengunci sumbat luka.",
+                'image_path' => null,
+                'sort_order' => 2,
+                'is_active' => true,
+            ],
+            [
+                'category' => 'belajar',
+                'title' => 'Penyakit Dalam Darah: Hemofilia, Trombosis, dan Efek Obat',
+                'content' => "Hemofilia: penyakit darah bawaan karena kekurangan faktor penguat darah (Faktor VIII), sehingga darah lebih lama membeku (gejala: sendi bengkak, memar besar, mimisan).\nTrombosis: gumpalan darah yang terbentuk di tempat yang tidak seharusnya (misal di kaki; gejala: kaki bengkak dan nyeri di satu sisi, berisiko menyumbat pembuluh lain).\nEfek Obat Pengencer Darah: Aspirin dan obat pereda nyeri NSAID dapat membuat trombosit (Plug) kurang bekerja baik sehingga memar dan mimisan lebih mudah muncul.",
+                'image_path' => null,
+                'sort_order' => 3,
+                'is_active' => true,
+            ],
+            [
                 'category' => 'kartu',
-                'title' => 'Panduan Halaman Marker Buku AR',
-                'content' => 'Setiap halaman kasus pada buku memiliki marker AR. Scan halaman buku untuk memunculkan objek 3D, gunakan tombol 360° untuk memutar objek, tombol Informasi untuk membaca penjelasan, dan tombol Foto untuk menyimpan momen dengan frame ke galeri HP.',
+                'title' => 'Panduan Marker Buku AR PLUG IT!',
+                'content' => 'Cari halaman buku yang bertanda ikon tetesan darah dengan tanda +. Arahkan kamera aplikasi PLUG IT! ke gambar marker untuk memunculkan objek 3D pembekuan darah. Halaman dengan tanda centang hijau menandakan langkah belum selesai atau tidak memakai scan AR.',
                 'image_path' => null,
                 'sort_order' => 1,
                 'is_active' => true,
             ],
             [
                 'category' => 'tutorial',
-                'title' => 'Cara Menggunakan Fitur 360°, Informasi, dan Foto',
-                'content' => '1. Arahkan kamera ke halaman buku kasus. 2. Setelah objek 3D muncul, tekan tombol 360° untuk melihat sekeliling objek. 3. Tekan tombol Informasi untuk membaca penjelasan 3D. 4. Tekan tombol Foto + pilih Frame untuk menyimpan gambar ke galeri Android.',
+                'title' => 'Cara Menggunakan Fitur 360°, Informasi, dan Foto AR',
+                'content' => "1. Scan halaman kasus bertanda tetesan darah + hingga objek 3D muncul.\n2. Tekan tombol 360° untuk melihat sekeliling objek 3D dari buku.\n3. Tekan tombol Informasi untuk membaca penjelasan medis dari objek 3D tersebut.\n4. Tekan tombol Foto dan pilih Frame untuk menyimpan gambar ke galeri HP Android.",
                 'image_path' => null,
                 'sort_order' => 1,
                 'is_active' => true,
@@ -66,35 +82,44 @@ class PlugitSeeder extends Seeder
             );
         }
 
+        $sixEndings = [
+            'Ending Baik 1 - Sembuh bersih (Penolong Cepat)',
+            'Ending Baik 2 - Sadar dan memperbaiki (Penolong Teliti)',
+            'Ending Netral 1 - Sembuh lebih lambat (Penolong Sabar)',
+            'Ending Netral 2 - Pemeriksaan tertunda (Penolong Sabar)',
+            'Ending Buruk 1 - Luka bengkak dan bernanah (Penolong Belajar)',
+            'Ending Buruk 2 - Tetanus atau perdarahan tidak berhenti (Penolong Waspada)',
+        ];
+
         $cases = [
             [
                 'case_code' => 'KASUS-01',
-                'marker_name' => 'Marker_Kasus_1',
-                'title' => 'Kasus 1: Stop Kontak Overload',
-                'object_3d_name' => 'Objek 3D Stop Kontak Bertumpuk',
-                'description' => 'Halaman buku 1 menampilkan simulasi 3D stop kontak dengan beban steker berlebih.',
-                'info_text' => 'Penjelasan 3D Kasus 1: Menumpuk banyak steker pada satu stop kontak dapat menyebabkan panas berlebih (overload) dan memicu korsleting. Gunakan tombol 360° untuk mengamati titik panas di sekitar terminal dan cabut perangkat yang tidak digunakan.',
-                'available_endings' => ['Sudah Scan 3D', 'Sudah Baca Informasi', 'Sudah Foto AR'],
+                'marker_name' => 'Marker_Bab_1',
+                'title' => 'Bab 1: Pisau di Dapur',
+                'object_3d_name' => 'Objek 3D Pembekuan Darah - Luka Gores Lutut',
+                'description' => 'Rafi membantu Ibu memotong sayur lalu pisau jatuh menggores lututnya. Pemain membantu keputusan membersihkan luka dengan air mengalir, menutup kasa tepat di atas luka, dan kontrol setelah dua hari.',
+                'info_text' => 'Penjelasan 3D Bab 1 (Pisau di Dapur): Saat lutut Rafi tergores pisau, Vaso (dinding pembuluh) langsung mengerut sekitar 30 menit untuk mengurangi darah keluar. Sekitar 15 detik kemudian, Lemi (vWF) menempelkan Plug (trombosit) membentuk sumbat dalam 1-3 menit, lalu Trombin dan Fibrin menjalin jaring penguat. Mencuci luka dengan air kotor atau menutup kasa tidak tepat membuat kuman masuk dan memperlambat penyembuhan.',
+                'available_endings' => $sixEndings,
                 'is_active' => true,
             ],
             [
                 'case_code' => 'KASUS-02',
-                'marker_name' => 'Marker_Kasus_2',
-                'title' => 'Kasus 2: Kabel Terkelupas di Ruang Tamu',
-                'object_3d_name' => 'Objek 3D Kabel Listrik Terkelupas',
-                'description' => 'Halaman buku 2 menampilkan objek 3D kabel listrik yang isolasinya rusak.',
-                'info_text' => 'Penjelasan 3D Kasus 2: Kabel yang terkelupas memperlihatkan inti tembaga bertegangan listrik sehingga berisiko menyebabkan sengatan listrik maupun percikan api. Putar objek 360° untuk melihat bagian isolasi yang rusak dan segera ganti atau lapisi dengan isolasi listrik yang aman.',
-                'available_endings' => ['Sudah Scan 3D', 'Sudah Baca Informasi', 'Sudah Foto AR'],
+                'marker_name' => 'Marker_Bab_2',
+                'title' => 'Bab 2: Paku di Halaman',
+                'object_3d_name' => 'Objek 3D Kuman Tetanus - Luka Tusuk Paku Berkarat',
+                'description' => 'Rafi menginjak paku berkarat saat bermain bola bersama Ayah di halaman. Pemain memilih tindakan mencuci dengan air mengalir dan segera ke puskesmas untuk suntik tetanus.',
+                'info_text' => 'Penjelasan 3D Bab 2 (Paku di Halaman): Meskipun lukanya tampak kecil, paku berkarat membawa kuman tetanus yang masuk ke dalam luka tusuk dan menyerang saraf serta otot (gejalanya bisa berupa rahang kaku dan sulit membuka mulut). Luka harus dicuci dengan air bersih mengalir dan segera diperiksakan ke puskesmas untuk mendapatkan suntikan tetanus.',
+                'available_endings' => $sixEndings,
                 'is_active' => true,
             ],
             [
                 'case_code' => 'KASUS-03',
-                'marker_name' => 'Marker_Kasus_3',
-                'title' => 'Kasus 3: Panel MCB & Pemutus Arus',
-                'object_3d_name' => 'Objek 3D Panel MCB Rumah',
-                'description' => 'Halaman buku 3 menampilkan objek 3D panel MCB beserta jalur pengaman arus.',
-                'info_text' => 'Penjelasan 3D Kasus 3: MCB (Miniature Circuit Breaker) berfungsi memutus aliran listrik secara otomatis saat terjadi beban berlebih atau hubungan singkat. Putar tampilan 360° untuk melihat posisi saklar MCB dan jalur distribusi listrik di dalam panel.',
-                'available_endings' => ['Sudah Scan 3D', 'Sudah Baca Informasi', 'Sudah Foto AR'],
+                'marker_name' => 'Marker_Bab_3',
+                'title' => 'Bab 3: Kawat di Pagar',
+                'object_3d_name' => 'Objek 3D Tekanan & Jahitan - Luka Robek Lengan',
+                'description' => 'Lengan Rafi tersangkut kawat tajam saat membantu Kak Dina membersihkan kebun sehingga darah keluar cukup banyak. Pemain memilih menekan luka dengan kain bersih, menjahit di puskesmas, dan merawat luka.',
+                'info_text' => 'Penjelasan 3D Bab 3 (Kawat di Pagar): Pada luka robek besar dengan perdarahan deras, luka harus ditekan dengan kain bersih dan dibebat terlebih dahulu agar darah berkurang sebelum bekuan sempat terbentuk. Setelah itu, luka perlu segera dibersihkan dan dijahit oleh perawat di puskesmas agar tepi luka menyatu, bekuan darah bertahan kokoh, dan terhindar dari kuman.',
+                'available_endings' => $sixEndings,
                 'is_active' => true,
             ],
         ];
@@ -110,8 +135,8 @@ class PlugitSeeder extends Seeder
         PlayerProgress::updateOrCreate(
             ['user_id' => $player->id, 'game_case_id' => $caseModels['KASUS-01']->id],
             [
-                'ending_achieved' => 'Sudah Foto AR',
-                'notes' => 'Berhasil scan 3D, cek 360°, baca informasi, dan simpan foto frame ke galeri.',
+                'ending_achieved' => 'Ending Baik 1 - Sembuh bersih (Penolong Cepat)',
+                'notes' => 'Membersihkan luka dengan air mengalir, menutup kasa tepat di atas luka, dan rutin merawat luka.',
                 'played_at' => now(),
             ]
         );

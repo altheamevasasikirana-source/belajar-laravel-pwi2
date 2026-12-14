@@ -59,7 +59,7 @@
                     <input type="text" name="object_3d_name" id="object_3d_name"
                         class="form-control @error('object_3d_name') is-invalid @enderror"
                         value="{{ old('object_3d_name', $gameCase->object_3d_name) }}"
-                        placeholder="contoh: Model 3D Instalasi Listrik">
+                        placeholder="contoh: Objek 3D Pembekuan Darah - Luka Gores Lutut">
                     @error('object_3d_name')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -93,7 +93,7 @@
                 <input type="text" name="available_endings_text" id="available_endings_text"
                     class="form-control @error('available_endings_text') is-invalid @enderror"
                     value="{{ old('available_endings_text', is_array($gameCase->available_endings) ? implode(', ', $gameCase->available_endings) : '') }}"
-                    placeholder="contoh: Selesai Scan & Info, Selesai Foto AR">
+                    placeholder="contoh: Ending Baik 1 - Sembuh bersih, Ending Netral 1, Ending Buruk 1">
                 @error('available_endings_text')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror

@@ -46,7 +46,7 @@ class PlugitIntegrationTest extends TestCase
         $materialsResponse = $this->getJson('/api/plugit/materials?category=belajar');
         $materialsResponse->assertStatus(200)
             ->assertJsonPath('success', true)
-            ->assertJsonCount(1, 'data');
+            ->assertJsonCount(3, 'data');
 
         // Ambil kasus aktif (3 kasus buku AR)
         $casesResponse = $this->getJson('/api/plugit/cases');
@@ -57,7 +57,7 @@ class PlugitIntegrationTest extends TestCase
         // Ambil detail 1 kasus untuk Button Informasi 3D
         $caseDetailResponse = $this->getJson('/api/plugit/cases/KASUS-01');
         $caseDetailResponse->assertStatus(200)
-            ->assertJsonPath('data.marker_name', 'Marker_Kasus_1');
+            ->assertJsonPath('data.marker_name', 'Marker_Bab_1');
 
         // Simpan progres kasus
         $saveProgressResponse = $this->withHeader('Authorization', 'Bearer ' . $token)
