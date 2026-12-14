@@ -10,7 +10,7 @@ Arsitektur proyek ini menghubungkan **Game AR Unity (Mobile)** dan **Web Admin L
 
 ## 1. Setup Laravel di Lokal
 
-1. Pastikan database MySQL di `.env` (`DB_DATABASE=belajar_laravel`) sudah dibuat dan aktif.
+1. Buat database baru di MySQL (misalnya `plugit_db`) dan pastikan di `.env` sudah terpasang `DB_DATABASE=plugit_db` agar terpisah dari database praktikum (`belajar_laravel`).
 2. Jalankan migrasi dan seeder:
    ```bash
    php artisan migrate
