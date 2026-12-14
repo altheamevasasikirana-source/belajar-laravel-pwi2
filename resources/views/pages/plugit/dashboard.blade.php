@@ -78,16 +78,4 @@
         </table>
     </div>
 </div>
-
-<div class="card mb-4">
-    <div class="card-header">Endpoint REST API Unity (Base URL: <code>{{ url('/api/plugit') }}</code>)</div>
-    <div class="card-body">
-        <ul class="mb-0">
-            <li><code>POST /api/plugit/register</code> &amp; <code>POST /api/plugit/login</code> — Autentikasi pemain Unity</li>
-            <li><code>GET /api/plugit/materials?category=belajar|kartu|tutorial</code> — Ambil materi teks &amp; gambar</li>
-            <li><code>GET /api/plugit/cases</code> — Ambil daftar kasus aktif</li>
-            <li><code>GET /api/plugit/progress</code> &amp; <code>POST /api/plugit/progress</code> — Simpan &amp; lihat progres pemain (Bearer Token)</li>
-        </ul>
-    </div>
-</div>
 @endsection
