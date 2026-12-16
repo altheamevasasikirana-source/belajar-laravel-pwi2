@@ -1,81 +1,85 @@
 @extends('layouts.master')
 
-@section('content')
-@include('pages.plugit._nav')
+@section('title', 'Dashboard — PLUG IT')
 
-<div class="row g-3 mb-4">
-    <div class="col-md-3 col-6">
-        <div class="card text-white bg-primary h-100">
-            <div class="card-body">
-                <h6 class="card-title">Total Pemain</h6>
-                <h2 class="mb-0">{{ $stats['players'] }}</h2>
-            </div>
-        </div>
+@section('content')
+<div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <p class="text-sm font-bold uppercase tracking-widest text-plug-red">Selamat datang, {{ auth()->user()->name }}</p>
+        <h1 class="font-display text-4xl font-bold text-plug-blue">Dashboard</h1>
     </div>
-    <div class="col-md-3 col-6">
-        <div class="card text-white bg-success h-100">
-            <div class="card-body">
-                <h6 class="card-title">Total Materi</h6>
-                <h2 class="mb-0">{{ $stats['materials'] }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 col-6">
-        <div class="card text-white bg-info h-100">
-            <div class="card-body">
-                <h6 class="card-title">Total Kasus</h6>
-                <h2 class="mb-0">{{ $stats['cases'] }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 col-6">
-        <div class="card text-white bg-dark h-100">
-            <div class="card-body">
-                <h6 class="card-title">Rekor Progres</h6>
-                <h2 class="mb-0">{{ $stats['progress'] }}</h2>
-            </div>
-        </div>
-    </div>
+    <a href="/plugit/cases/create" class="rounded-full bg-plug-red px-5 py-2.5 font-display font-semibold text-white shadow hover:brightness-110">+ Halaman Buku</a>
 </div>
 
-<div class="card mb-4">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <span>Progres Pemain Terbaru</span>
-        <a href="/plugit/players" class="btn btn-sm btn-outline-primary">Lihat Semua & Kelola Pemain</a>
+@php
+    $tiles = [
+        ['label' => 'Halaman Buku', 'value' => $stats['total'], 'bg' => 'bg-plug-blue', 'text' => 'text-white'],
+        ['label' => 'Aktif di Game', 'value' => $stats['aktif'], 'bg' => 'bg-plug-navy', 'text' => 'text-white'],
+        ['label' => 'Teks Informasi Terisi', 'value' => $stats['ada_teks'], 'bg' => 'bg-emerald-600', 'text' => 'text-white'],
+        ['label' => 'Teks Belum Diisi', 'value' => $stats['belum_teks'], 'bg' => 'bg-plug-yellow', 'text' => 'text-plug-ink'],
+    ];
+@endphp
+
+<div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
+    @foreach ($tiles as $tile)
+        <div class="rounded-3xl p-5 shadow-sm {{ $tile['bg'] }} {{ $tile['text'] }}">
+            <p class="text-sm font-bold opacity-90">{{ $tile['label'] }}</p>
+            <p class="mt-2 font-display text-4xl font-bold">{{ $tile['value'] }}</p>
+        </div>
+    @endforeach
+</div>
+
+<section class="mt-10 overflow-hidden rounded-3xl border border-plug-line bg-white shadow-sm">
+    <div class="flex items-center justify-between gap-4 border-b border-plug-line px-6 py-4">
+        <h2 class="font-display text-xl font-bold">Daftar Halaman Buku</h2>
+        <a href="/plugit/cases" class="font-semibold text-plug-blue hover:underline">Kelola</a>
     </div>
-    <div class="card-body table-responsive">
-        <table class="table table-striped table-bordered mb-0">
-            <thead>
+
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-left text-sm">
+            <thead class="bg-plug-cream text-xs uppercase tracking-wider text-plug-muted">
                 <tr>
-                    <th>No</th>
-                    <th>Pemain</th>
-                    <th>Kasus</th>
-                    <th>Ending Didapat</th>
-                    <th>Waktu Main</th>
+                    <th class="px-4 py-3 font-bold md:px-6">Kode</th>
+                    <th class="px-4 py-3 font-bold md:px-6">Judul</th>
+                    <th class="px-4 py-3 font-bold md:px-6">Marker</th>
+                    <th class="px-4 py-3 font-bold md:px-6">Teks Informasi</th>
+                    <th class="px-4 py-3 font-bold md:px-6">Status</th>
+                    <th class="px-4 py-3 font-bold md:px-6">Aksi</th>
                 </tr>
             </thead>
-            <tbody>
-                @forelse ($recentProgress as $item)
+            <tbody class="divide-y divide-plug-line">
+                @forelse ($pages as $item)
                     <tr>
-                        <td>{{ $loop->iteration }}</td>
-                        <td>
-                            <strong>{{ $item->user?->name ?? '-' }}</strong>
-                            <br><small class="text-muted">{{ '@' . ($item->user?->username ?? '-') }}</small>
+                        <td class="px-4 py-3 md:px-6">
+                            <span class="rounded-full bg-plug-navy px-2.5 py-0.5 font-display text-xs font-bold text-white">{{ $item->case_code }}</span>
                         </td>
-                        <td>
-                            <span class="badge bg-secondary">{{ $item->gameCase?->case_code ?? '-' }}</span>
-                            {{ $item->gameCase?->title ?? '-' }}
+                        <td class="px-4 py-3 font-bold md:px-6">{{ $item->title }}</td>
+                        <td class="px-4 py-3 font-mono text-xs text-plug-muted md:px-6">{{ $item->marker_name ?: '-' }}</td>
+                        <td class="px-4 py-3 md:px-6">
+                            @if (filled($item->info_text))
+                                <span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">Sudah ada</span>
+                            @else
+                                <span class="rounded-full bg-plug-yellow/30 px-3 py-1 text-xs font-bold text-plug-ink">Belum diisi</span>
+                            @endif
                         </td>
-                        <td><span class="badge bg-success">{{ $item->ending_achieved }}</span></td>
-                        <td>{{ $item->played_at ? $item->played_at->format('d M Y H:i') : '-' }}</td>
+                        <td class="px-4 py-3 md:px-6">
+                            @if ($item->is_active)
+                                <span class="text-xs font-bold text-emerald-700">Aktif</span>
+                            @else
+                                <span class="text-xs font-bold text-plug-muted">Nonaktif</span>
+                            @endif
+                        </td>
+                        <td class="px-4 py-3 md:px-6">
+                            <a href="/plugit/cases/{{ $item->id }}/edit" class="font-semibold text-plug-blue hover:underline">Edit</a>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="text-center text-muted">Belum ada progres pemain yang dikirim dari game.</td>
+                        <td colspan="6" class="px-6 py-10 text-center text-plug-muted">Belum ada halaman buku.</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
-</div>
+</section>
 @endsection

@@ -4,26 +4,20 @@ namespace App\Http\Controllers\Plugit;
 
 use App\Http\Controllers\Controller;
 use App\Models\GameCase;
-use App\Models\Material;
-use App\Models\PlayerProgress;
-use App\Models\User;
 
 class PlugitDashboardController extends Controller
 {
     public function index()
     {
+        $pages = GameCase::orderBy('case_code')->get();
+
         $stats = [
-            'players' => User::where('role', 'player')->count(),
-            'materials' => Material::count(),
-            'cases' => GameCase::count(),
-            'progress' => PlayerProgress::count(),
+            'total' => $pages->count(),
+            'aktif' => $pages->where('is_active', true)->count(),
+            'ada_teks' => $pages->filter(fn ($p) => filled($p->info_text))->count(),
+            'belum_teks' => $pages->filter(fn ($p) => blank($p->info_text))->count(),
         ];
 
-        $recentProgress = PlayerProgress::with(['user:id,name,username', 'gameCase:id,case_code,title'])
-            ->orderByDesc('played_at')
-            ->limit(10)
-            ->get();
-
-        return view('pages.plugit.dashboard', compact('stats', 'recentProgress'));
+        return view('pages.plugit.dashboard', compact('stats', 'pages'));
     }
 }

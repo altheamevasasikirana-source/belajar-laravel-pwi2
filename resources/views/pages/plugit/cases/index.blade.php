@@ -1,90 +1,62 @@
 @extends('layouts.master')
 
+@section('title', 'Halaman Buku — PLUG IT')
+
 @section('content')
-@include('pages.plugit._nav')
-
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h5 class="mb-0">Manajemen Kasus Buku AR &amp; Informasi 3D</h5>
-    <a href="/plugit/cases/create" class="btn btn-primary btn-sm">+ Tambah Kasus</a>
+<div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <h1 class="font-display text-3xl font-bold text-plug-blue">Halaman Buku</h1>
+        <p class="mt-1 text-plug-muted">Teks Informasi di sini tampil di aplikasi saat tombol Informasi ditekan.</p>
+    </div>
+    <a href="/plugit/cases/create" class="rounded-full bg-plug-red px-5 py-2.5 font-display font-semibold text-white shadow hover:brightness-110">+ Halaman Baru</a>
 </div>
 
-<div class="card mb-4">
-    <div class="card-header">
-        <strong>Daftar Kasus Buku AR</strong> (Terhubung ke Button Informasi 3D di Unity)
-    </div>
-    <div class="card-body table-responsive">
-        <table class="table table-striped table-bordered align-middle">
-            <thead>
-                <tr>
-                    <th>No</th>
-                    <th>Kode Kasus</th>
-                    <th>Marker Buku</th>
-                    <th>Judul &amp; Objek 3D</th>
-                    <th>Teks Button Informasi (3D)</th>
-                    <th>Dimainkan</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($cases as $item)
-                    <tr>
-                        <td>{{ ($cases->perPage() * ($cases->currentPage() - 1)) + $loop->iteration }}</td>
-                        <td><span class="badge bg-secondary">{{ $item->case_code }}</span></td>
-                        <td><code>{{ $item->marker_name ?: '-' }}</code></td>
-                        <td>
-                            <strong>{{ $item->title }}</strong>
-                            @if ($item->object_3d_name)
-                                <br><small class="text-primary">3D: {{ $item->object_3d_name }}</small>
-                            @endif
-                        </td>
-                        <td>{{ \Illuminate\Support\Str::limit($item->info_text ?: ($item->description ?: '-'), 100) }}</td>
-                        <td>{{ $item->progress_count }} pemain</td>
-                        <td>
-                            @if ($item->is_active)
-                                <span class="badge bg-success">Aktif</span>
-                            @else
-                                <span class="badge bg-secondary">Nonaktif</span>
-                            @endif
-                        </td>
-                        <td class="text-nowrap">
-                            <a href="/plugit/cases/{{ $item->id }}/edit" class="btn btn-warning btn-sm">Edit</a>
-                            <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal"
-                                data-bs-target="#hapusKasus{{ $item->id }}">
-                                Hapus
-                            </button>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="8" class="text-center text-muted">Belum ada data kasus.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-        {{ $cases->links('pagination::bootstrap-5') }}
-    </div>
+<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    @forelse ($cases as $item)
+        <article class="flex flex-col rounded-3xl border border-plug-line bg-white p-5 shadow-sm">
+            <div class="flex items-start justify-between gap-3">
+                <span class="rounded-full bg-plug-navy px-3 py-1 font-display text-xs font-bold tracking-wide text-white">{{ $item->case_code }}</span>
+                <div class="flex flex-wrap justify-end gap-1.5">
+                    @if (filled($item->info_text))
+                        <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">Teks sudah ada</span>
+                    @else
+                        <span class="rounded-full bg-plug-yellow/40 px-2.5 py-0.5 text-xs font-bold text-plug-ink">Teks belum diisi</span>
+                    @endif
+                    @if ($item->is_active)
+                        <span class="rounded-full bg-plug-blue-soft px-2.5 py-0.5 text-xs font-bold text-plug-blue">Aktif</span>
+                    @else
+                        <span class="rounded-full bg-zinc-200 px-2.5 py-0.5 text-xs font-bold text-zinc-600">Nonaktif</span>
+                    @endif
+                </div>
+            </div>
+
+            <h2 class="mt-4 font-display text-xl font-bold leading-snug">{{ $item->title }}</h2>
+
+            <div class="mt-4 rounded-2xl bg-plug-blue-soft p-3">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-plug-blue">Marker Vuforia</p>
+                <p class="truncate font-mono text-sm font-semibold">{{ $item->marker_name ?: 'Belum diisi' }}</p>
+            </div>
+
+            <p class="mt-3 text-sm text-plug-muted">
+                {{ \Illuminate\Support\Str::limit($item->info_text ?: 'Teks informasi belum diisi.', 120) }}
+            </p>
+
+            <div class="mt-auto flex items-center justify-end gap-2 pt-5">
+                <a href="/plugit/cases/{{ $item->id }}/edit" class="rounded-full border-2 border-plug-line px-4 py-1.5 text-sm font-bold hover:border-plug-blue hover:text-plug-blue">Edit</a>
+                <form action="/plugit/cases/{{ $item->id }}" method="POST"
+                      onsubmit="return confirm('Hapus halaman buku ini?');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="rounded-full bg-plug-red-soft px-4 py-1.5 text-sm font-bold text-plug-red hover:bg-plug-red hover:text-white">Hapus</button>
+                </form>
+            </div>
+        </article>
+    @empty
+        <div class="col-span-full rounded-3xl border-2 border-dashed border-plug-line bg-white p-10 text-center text-plug-muted">
+            Belum ada halaman buku. Tambahkan halaman pertama.
+        </div>
+    @endforelse
 </div>
 
-@foreach ($cases as $item)
-<div class="modal fade" id="hapusKasus{{ $item->id }}" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <form action="/plugit/cases/{{ $item->id }}" method="POST" class="modal-content">
-            @csrf
-            @method('DELETE')
-            <div class="modal-header">
-                <h5 class="modal-title">Konfirmasi Hapus Kasus</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                Apakah Anda yakin ingin menghapus kasus <strong>{{ $item->title }}</strong> ({{ $item->case_code }})? Semua progres pemain pada kasus ini juga akan terhapus.
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-                <button type="submit" class="btn btn-danger">Hapus</button>
-            </div>
-        </form>
-    </div>
-</div>
-@endforeach
+<div class="mt-8">{{ $cases->links() }}</div>
 @endsection

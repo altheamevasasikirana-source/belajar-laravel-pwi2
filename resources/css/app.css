@@ -5,7 +5,26 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
+/* Palet diambil dari buku PLUG IT: krem kertas, merah darah, biru sampul, kuning bintang */
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Fredoka', ui-rounded, 'Nunito', system-ui, sans-serif;
+    --font-body: 'Nunito', ui-sans-serif, system-ui, sans-serif;
+
+    --color-plug-cream: #fdf5e7;
+    --color-plug-paper: #fffdf8;
+    --color-plug-line: #f0dfc2;
+    --color-plug-ink: #1f2a44;
+    --color-plug-muted: #6b7388;
+    --color-plug-red: #e0413c;
+    --color-plug-red-soft: #fde3e1;
+    --color-plug-blue: #0166b3;
+    --color-plug-blue-soft: #e3f0fa;
+    --color-plug-navy: #1f3a5f;
+    --color-plug-yellow: #f7c948;
+}
+
+@layer base {
+    body {
+        font-family: var(--font-body);
+    }
 }

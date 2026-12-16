@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Plugit;
 
 use App\Http\Controllers\Controller;
 use App\Models\PlayerProgress;
+use App\Models\PlayerScan;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -18,6 +19,7 @@ class PlugitPlayerController extends Controller
 
         $playersQuery = User::where('role', 'player')
             ->withCount('progress')
+            ->with('scans.gameCase')
             ->orderByDesc('created_at');
 
         if ($search !== '') {
@@ -44,6 +46,22 @@ class PlugitPlayerController extends Controller
         $players = $playersQuery->paginate(10, ['*'], 'players_page')->withQueryString();
 
         return view('pages.plugit.players.index', compact('progressList', 'players', 'search'));
+    }
+
+    public function riwayat($id)
+    {
+        $player = User::where('role', 'player')->findOrFail($id);
+
+        // Urutkan berdasarkan nomor halaman; halaman tanpa nomor di paling bawah
+        $scans = PlayerScan::with('gameCase')
+            ->where('user_id', $player->id)
+            ->get()
+            ->sortBy(fn ($s) => $s->gameCase?->page_number ?? PHP_INT_MAX)
+            ->values();
+
+        $terakhirHalaman = $scans->map(fn ($s) => $s->gameCase?->page_number)->filter()->max();
+
+        return view('pages.plugit.players.riwayat', compact('player', 'scans', 'terakhirHalaman'));
     }
 
     public function destroyPlayer($id)

@@ -1,5 +1,7 @@
-<footer class="bg-white border-top py-3 mt-4">
-    <div class="container text-center text-muted small">
-        <span>PLUG IT — Backend &amp; Admin Panel Game AR Unity</span>
+<footer class="relative z-10 mt-12 border-t border-plug-line bg-plug-paper/80">
+    <div class="flex flex-col items-center justify-center gap-1 px-4 py-5 text-center text-sm text-plug-muted sm:flex-row sm:gap-3">
+        <span class="font-display text-base text-plug-blue">PLUG IT!</span>
+        <span class="hidden sm:inline">•</span>
+        <span>Step the Bleeding, Save the Body</span>
     </div>
 </footer>

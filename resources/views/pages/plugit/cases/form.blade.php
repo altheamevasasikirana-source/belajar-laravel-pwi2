@@ -1,109 +1,75 @@
 @extends('layouts.master')
 
+@section('title', ($isEdit ? 'Edit Halaman' : 'Halaman Baru') . ' — PLUG IT')
+
 @section('content')
-@include('pages.plugit._nav')
+@php
+    $input = 'mt-1.5 w-full rounded-2xl border-2 border-plug-line bg-plug-paper px-4 py-2.5 text-plug-ink placeholder:text-plug-muted/60 focus:border-plug-blue focus:outline-none focus:ring-4 focus:ring-plug-blue/15';
+    $label = 'block font-bold';
+@endphp
 
-<div class="card mb-4">
-    <div class="card-header">
-        <strong>{{ $isEdit ? 'Edit Kasus Buku AR' : 'Tambah Kasus Buku AR Baru' }}</strong>
-    </div>
-    <div class="card-body">
-        <form action="{{ $isEdit ? '/plugit/cases/' . $gameCase->id : '/plugit/cases' }}" method="POST">
-            @csrf
-            @if ($isEdit)
-                @method('PUT')
-            @endif
-
-            <div class="row mb-3">
-                <div class="col-md-4">
-                    <label for="case_code" class="form-label">Kode Kasus (untuk Unity)</label>
-                    <input type="text" name="case_code" id="case_code"
-                        class="form-control @error('case_code') is-invalid @enderror"
-                        value="{{ old('case_code', $gameCase->case_code) }}"
-                        placeholder="contoh: KASUS-01" required>
-                    @error('case_code')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="col-md-5">
-                    <label for="marker_name" class="form-label">Nama Marker Halaman Buku (Opsional)</label>
-                    <input type="text" name="marker_name" id="marker_name"
-                        class="form-control @error('marker_name') is-invalid @enderror"
-                        value="{{ old('marker_name', $gameCase->marker_name) }}"
-                        placeholder="contoh: Marker_Kasus_1">
-                    @error('marker_name')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="col-md-3 d-flex align-items-end">
-                    <div class="form-check mb-2">
-                        <input type="checkbox" name="is_active" value="1" class="form-check-input" id="is_active"
-                            {{ old('is_active', $gameCase->is_active) ? 'checked' : '' }}>
-                        <label class="form-check-label" for="is_active">Aktif di Game</label>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <label for="title" class="form-label">Judul Kasus</label>
-                    <input type="text" name="title" id="title"
-                        class="form-control @error('title') is-invalid @enderror"
-                        value="{{ old('title', $gameCase->title) }}" required>
-                    @error('title')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="col-md-6">
-                    <label for="object_3d_name" class="form-label">Nama Objek 3D yang Muncul (Opsional)</label>
-                    <input type="text" name="object_3d_name" id="object_3d_name"
-                        class="form-control @error('object_3d_name') is-invalid @enderror"
-                        value="{{ old('object_3d_name', $gameCase->object_3d_name) }}"
-                        placeholder="contoh: Objek 3D Pembekuan Darah - Luka Gores Lutut">
-                    @error('object_3d_name')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-            </div>
-
-            <div class="mb-3">
-                <label for="description" class="form-label">Deskripsi Singkat Kasus</label>
-                <textarea name="description" id="description" rows="2"
-                    class="form-control @error('description') is-invalid @enderror">{{ old('description', $gameCase->description) }}</textarea>
-                @error('description')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-            </div>
-
-            <div class="mb-3">
-                <label for="info_text" class="form-label">
-                    <strong>Teks Button Informasi (Penjelasan Objek 3D)</strong>
-                </label>
-                <textarea name="info_text" id="info_text" rows="5"
-                    class="form-control @error('info_text') is-invalid @enderror"
-                    placeholder="Isi teks penjelasan lengkap yang akan tampil saat pemain menekan Button Informasi di Unity...">{{ old('info_text', $gameCase->info_text) }}</textarea>
-                @error('info_text')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-                <small class="text-muted">Jika diubah di sini, teks pada Button Informasi di game Unity otomatis ikut terupdate.</small>
-            </div>
-
-            <div class="mb-3">
-                <label for="available_endings_text" class="form-label">Status / Pilihan Ending (pisahkan dengan koma, opsional)</label>
-                <input type="text" name="available_endings_text" id="available_endings_text"
-                    class="form-control @error('available_endings_text') is-invalid @enderror"
-                    value="{{ old('available_endings_text', is_array($gameCase->available_endings) ? implode(', ', $gameCase->available_endings) : '') }}"
-                    placeholder="contoh: Ending Baik 1 - Sembuh bersih, Ending Netral 1, Ending Buruk 1">
-                @error('available_endings_text')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-            </div>
-
-            <div class="d-flex gap-2">
-                <button type="submit" class="btn btn-primary">{{ $isEdit ? 'Simpan Perubahan' : 'Tambah Kasus' }}</button>
-                <a href="/plugit/cases" class="btn btn-secondary">Kembali</a>
-            </div>
-        </form>
-    </div>
+<div class="mb-6">
+    <a href="/plugit/cases" class="text-sm font-bold text-plug-blue hover:underline">← Kembali ke Halaman Buku</a>
+    <h1 class="mt-2 font-display text-3xl font-bold text-plug-blue">{{ $isEdit ? 'Edit Halaman Buku' : 'Halaman Buku Baru' }}</h1>
 </div>
+
+<form action="{{ $isEdit ? '/plugit/cases/' . $gameCase->id : '/plugit/cases' }}" method="POST"
+      class="space-y-6 rounded-3xl border border-plug-line bg-white p-6 shadow-sm sm:p-8">
+    @csrf
+    @if ($isEdit)
+        @method('PUT')
+    @endif
+
+    <section class="grid gap-5 md:grid-cols-2">
+        <div>
+            <label for="case_code" class="{{ $label }}">Kode Halaman</label>
+            <input type="text" name="case_code" id="case_code" value="{{ old('case_code', $gameCase->case_code) }}"
+                   placeholder="contoh: KASUS-01" required class="{{ $input }}">
+            @error('case_code')
+                <p class="mt-1 text-sm font-semibold text-plug-red">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <label for="marker_name" class="{{ $label }}">Nama Marker (Vuforia)</label>
+            <input type="text" name="marker_name" id="marker_name" value="{{ old('marker_name', $gameCase->marker_name) }}"
+                   placeholder="contoh: Marker_Kasus_1" required class="{{ $input }} font-mono">
+            <p class="mt-1 text-xs text-plug-muted">Harus sama persis dengan Target Name di Unity.</p>
+            @error('marker_name')
+                <p class="mt-1 text-sm font-semibold text-plug-red">{{ $message }}</p>
+            @enderror
+        </div>
+    </section>
+
+    <div>
+        <label for="title" class="{{ $label }}">Judul Halaman</label>
+        <input type="text" name="title" id="title" value="{{ old('title', $gameCase->title) }}" required class="{{ $input }}">
+        @error('title')
+            <p class="mt-1 text-sm font-semibold text-plug-red">{{ $message }}</p>
+        @enderror
+    </div>
+
+    <div>
+        <label for="info_text" class="{{ $label }}">Teks Informasi</label>
+        <p class="mt-1 text-xs text-plug-muted">Tampil di aplikasi saat pemain menekan tombol Informasi. Perubahan langsung terlihat setelah aplikasi dibuka ulang.</p>
+        <textarea name="info_text" id="info_text" rows="10" class="{{ $input }}"
+                  placeholder="Tulis penjelasan tentang objek 3D yang muncul di halaman ini...">{{ old('info_text', $gameCase->info_text) }}</textarea>
+        @error('info_text')
+            <p class="mt-1 text-sm font-semibold text-plug-red">{{ $message }}</p>
+        @enderror
+    </div>
+
+    <label class="flex items-center gap-3 rounded-2xl bg-plug-cream px-4 py-3 font-bold">
+        <input type="checkbox" name="is_active" value="1" class="h-5 w-5 rounded accent-plug-blue"
+               {{ old('is_active', $gameCase->is_active) ? 'checked' : '' }}>
+        Aktif di aplikasi
+    </label>
+
+    <div class="flex flex-wrap gap-3 pt-2">
+        <button type="submit" class="rounded-full bg-plug-red px-6 py-2.5 font-display font-semibold text-white shadow hover:brightness-110">
+            {{ $isEdit ? 'Simpan Perubahan' : 'Tambah Halaman' }}
+        </button>
+        <a href="/plugit/cases" class="rounded-full border-2 border-plug-line px-6 py-2.5 font-display font-semibold text-plug-ink hover:border-plug-blue">Batal</a>
+    </div>
+</form>
 @endsection

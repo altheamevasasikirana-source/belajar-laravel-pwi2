@@ -130,6 +130,47 @@ class AuthApiController extends Controller
         ], 200);
     }
 
+    /**
+     * POST /api/plugit/quick-register
+     * Pemain cukup mengisi nama. Username dan password dibuat otomatis,
+     * dan game menyimpan token di HP.
+     */
+    public function quickRegister(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:100',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+                'data' => null,
+            ], 422);
+        }
+
+        $plainToken = Str::random(60);
+
+        $user = User::create([
+            'name' => trim($request->input('name')),
+            'username' => 'pemain_' . Str::lower(Str::random(8)),
+            'email' => null,
+            'role' => 'player',
+            'password' => Str::random(32),
+            'api_token' => hash('sha256', $plainToken),
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Akun pemain berhasil dibuat',
+            'data' => [
+                'token' => $plainToken,
+                'user' => $this->formatUser($user),
+            ],
+        ], 201);
+    }
+
     private function formatUser(User $user): array
     {
         return [

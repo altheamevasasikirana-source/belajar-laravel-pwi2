@@ -22,6 +22,7 @@ Route::prefix('plugit')->name('plugit.')->group(function () {
         Route::get('/', [PlugitDashboardController::class, 'index'])->name('dashboard');
 
         Route::get('/players', [PlugitPlayerController::class, 'index'])->name('players.index');
+        Route::get('/players/{id}/riwayat', [PlugitPlayerController::class, 'riwayat'])->name('players.riwayat');
         Route::delete('/players/{id}', [PlugitPlayerController::class, 'destroyPlayer'])->name('players.destroy');
         Route::delete('/progress/{id}', [PlugitPlayerController::class, 'destroyProgress'])->name('progress.destroy');
 

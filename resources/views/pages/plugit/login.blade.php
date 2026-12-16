@@ -1,56 +1,44 @@
 @extends('layouts.master')
 
+@section('title', 'Login Admin — PLUG IT')
+
 @section('content')
-<div class="row justify-content-center my-4">
-    <div class="col-md-5">
-        <div class="card shadow-sm">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">Login Admin PLUG IT</h5>
-            </div>
-            <div class="card-body">
-                @if (session('message'))
-                    <div class="alert alert-success">{{ session('message') }}</div>
-                @endif
-                @if (session('error'))
-                    <div class="alert alert-danger">{{ session('error') }}</div>
-                @endif
+@php
+    $input = 'mt-1.5 w-full rounded-2xl border-2 border-plug-line bg-plug-paper px-4 py-2.5 text-plug-ink placeholder:text-plug-muted/60 focus:border-plug-blue focus:outline-none focus:ring-4 focus:ring-plug-blue/15';
+@endphp
 
-                <form action="/plugit/login" method="POST">
-                    @csrf
-                    <div class="mb-3">
-                        <label for="login" class="form-label">Username atau Email</label>
-                        <input type="text" name="login" id="login"
-                            class="form-control @error('login') is-invalid @enderror"
-                            value="{{ old('login') }}" placeholder="contoh: admin" required autofocus>
-                        @error('login')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="password" class="form-label">Password</label>
-                        <input type="password" name="password" id="password"
-                            class="form-control @error('password') is-invalid @enderror"
-                            placeholder="Masukkan password admin" required>
-                        @error('password')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-
-                    <div class="mb-3 form-check">
-                        <input type="checkbox" class="form-check-input" id="remember" name="remember">
-                        <label class="form-check-label" for="remember">Ingat saya</label>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100">Masuk ke Panel Admin</button>
-                </form>
-
-                <hr>
-                <small class="text-muted d-block">
-                    Default seeder admin: username <code>admin</code> / password <code>admin123</code>
-                </small>
-            </div>
-        </div>
+<div class="mx-auto mt-6 max-w-md overflow-hidden rounded-3xl border border-plug-line bg-white shadow-lg">
+    <div class="bg-plug-blue px-8 py-10 text-center text-white">
+        <p class="font-display text-5xl font-bold tracking-wide">PLUG IT!</p>
+        <p class="mt-2 text-sm font-semibold opacity-90">Step the Bleeding, Save the Body</p>
     </div>
+
+    <form action="/plugit/login" method="POST" class="space-y-5 p-8">
+        @csrf
+        <div>
+            <label for="login" class="font-bold">Username atau Email</label>
+            <input type="text" name="login" id="login" value="{{ old('login') }}" placeholder="contoh: admin" required autofocus class="{{ $input }}">
+            @error('login')
+                <p class="mt-1 text-sm font-semibold text-plug-red">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
+            <label for="password" class="font-bold">Password</label>
+            <input type="password" name="password" id="password" placeholder="Masukkan password admin" required class="{{ $input }}">
+            @error('password')
+                <p class="mt-1 text-sm font-semibold text-plug-red">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <label class="flex items-center gap-2 text-sm font-semibold text-plug-muted">
+            <input type="checkbox" name="remember" class="h-4 w-4 rounded accent-plug-blue">
+            Ingat saya
+        </label>
+
+        <button type="submit" class="w-full rounded-full bg-plug-red py-3 font-display text-lg font-semibold text-white shadow hover:brightness-110">
+            Masuk ke Panel Admin
+        </button>
+    </form>
 </div>
 @endsection

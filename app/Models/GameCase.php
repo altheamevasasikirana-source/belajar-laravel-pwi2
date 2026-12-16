@@ -9,6 +9,7 @@ class GameCase extends Model
 {
     protected $fillable = [
         'case_code',
+        'page_number',
         'marker_name',
         'title',
         'object_3d_name',
@@ -29,5 +30,10 @@ class GameCase extends Model
     public function progress(): HasMany
     {
         return $this->hasMany(PlayerProgress::class);
+    }
+
+    public function scans(): HasMany
+    {
+        return $this->hasMany(PlayerScan::class);
     }
 }

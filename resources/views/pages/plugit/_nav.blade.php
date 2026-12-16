@@ -1,24 +1,11 @@
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom gap-2">
-    <div>
-        <h3 class="mb-0">Panel Admin PLUG IT</h3>
-        <small class="text-muted">Login sebagai: <strong>{{ auth()->user()->name }}</strong> ({{ auth()->user()->username }})</small>
-    </div>
-    <div class="d-flex flex-wrap gap-2">
-        <a href="/plugit/materials/create" class="btn btn-sm btn-outline-primary">+ Materi</a>
-        <a href="/plugit/cases/create" class="btn btn-sm btn-outline-success">+ Kasus</a>
-    </div>
+{{-- Tab di dalam menu Buku --}}
+<div class="mb-6 inline-flex rounded-full border border-plug-line bg-white p-1 font-display shadow-sm">
+    <a href="/plugit/cases"
+       class="rounded-full px-5 py-2 text-sm font-semibold transition {{ request()->is('plugit/cases*') ? 'bg-plug-blue text-white' : 'text-plug-ink/70 hover:text-plug-blue' }}">
+        Halaman &amp; Marker
+    </a>
+    <a href="/plugit/materials"
+       class="rounded-full px-5 py-2 text-sm font-semibold transition {{ request()->is('plugit/materials*') ? 'bg-plug-blue text-white' : 'text-plug-ink/70 hover:text-plug-blue' }}">
+        Materi Belajar
+    </a>
 </div>
-
-@if (session('message'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        {{ session('message') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-@endif
-
-@if (session('error'))
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        {{ session('error') }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-@endif
