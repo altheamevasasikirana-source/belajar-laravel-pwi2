@@ -9,7 +9,9 @@ class PlugitDashboardController extends Controller
 {
     public function index()
     {
-        $pages = GameCase::orderBy('case_code')->get();
+        $pages = GameCase::orderByRaw('page_number IS NULL, page_number ASC')
+            ->orderBy('case_code')
+            ->get();
 
         $stats = [
             'total' => $pages->count(),

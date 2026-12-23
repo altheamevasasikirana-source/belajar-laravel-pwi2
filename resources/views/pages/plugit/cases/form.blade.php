@@ -20,7 +20,7 @@
         @method('PUT')
     @endif
 
-    <section class="grid gap-5 md:grid-cols-2">
+    <section class="grid gap-5 md:grid-cols-3">
         <div>
             <label for="case_code" class="{{ $label }}">Kode Halaman</label>
             <input type="text" name="case_code" id="case_code" value="{{ old('case_code', $gameCase->case_code) }}"
@@ -31,10 +31,20 @@
         </div>
 
         <div>
+            <label for="page_number" class="{{ $label }}">Nomor Halaman</label>
+            <input type="number" name="page_number" id="page_number" min="1" max="999"
+                   value="{{ old('page_number', $gameCase->page_number) }}"
+                   placeholder="contoh: 10" class="{{ $input }}">
+            @error('page_number')
+                <p class="mt-1 text-sm font-semibold text-plug-red">{{ $message }}</p>
+            @enderror
+        </div>
+
+        <div>
             <label for="marker_name" class="{{ $label }}">Nama Marker (Vuforia)</label>
             <input type="text" name="marker_name" id="marker_name" value="{{ old('marker_name', $gameCase->marker_name) }}"
-                   placeholder="contoh: Marker_Kasus_1" required class="{{ $input }} font-mono">
-            <p class="mt-1 text-xs text-plug-muted">Harus sama persis dengan Target Name di Unity.</p>
+                   placeholder="contoh: Marker_Bab_1" required class="{{ $input }} font-mono">
+            <p class="mt-1 text-xs text-plug-muted">Harus sama persis dengan Target Name di Vuforia.</p>
             @error('marker_name')
                 <p class="mt-1 text-sm font-semibold text-plug-red">{{ $message }}</p>
             @enderror

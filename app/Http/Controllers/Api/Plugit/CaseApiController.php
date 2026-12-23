@@ -11,12 +11,13 @@ class CaseApiController extends Controller
     public function index(): JsonResponse
     {
         $cases = GameCase::where('is_active', true)
+            ->orderByRaw('page_number IS NULL, page_number ASC')
             ->orderBy('case_code')
             ->get();
 
         return response()->json([
             'success' => true,
-            'message' => 'Daftar kasus AR berhasil diambil',
+            'message' => 'Daftar halaman buku AR berhasil diambil',
             'total_data' => $cases->count(),
             'data' => $cases,
         ], 200);
@@ -24,17 +25,19 @@ class CaseApiController extends Controller
 
     /**
      * GET /api/plugit/cases/{codeOrId}
-     * Mengambil detail 1 kasus beserta info_text 3D berdasarkan ID, case_code, atau marker_name.
+     * Mengambil detail 1 halaman buku beserta info_text berdasarkan ID, case_code, atau marker_name.
      */
     public function show(string $codeOrId): JsonResponse
     {
         $gameCase = GameCase::where('is_active', true)
             ->where(function ($query) use ($codeOrId) {
                 if (ctype_digit($codeOrId)) {
-                    $query->where('id', (int) $codeOrId)->orWhere('case_code', $codeOrId);
-                } else {
-                    $query->where('case_code', strtoupper($codeOrId))
+                    $query->where('id', (int) $codeOrId)
+                        ->orWhere('case_code', $codeOrId)
                         ->orWhere('marker_name', $codeOrId);
+                } else {
+                    $query->where('marker_name', $codeOrId)
+                        ->orWhere('case_code', strtoupper($codeOrId));
                 }
             })
             ->first();
@@ -42,14 +45,14 @@ class CaseApiController extends Controller
         if (!$gameCase) {
             return response()->json([
                 'success' => false,
-                'message' => 'Kasus AR tidak ditemukan',
+                'message' => 'Halaman buku AR tidak ditemukan',
                 'data' => null,
             ], 404);
         }
 
         return response()->json([
             'success' => true,
-            'message' => 'Detail kasus AR berhasil diambil',
+            'message' => 'Detail halaman buku AR berhasil diambil',
             'data' => $gameCase,
         ], 200);
     }

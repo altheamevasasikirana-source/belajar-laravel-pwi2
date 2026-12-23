@@ -15,7 +15,12 @@
     @forelse ($cases as $item)
         <article class="flex flex-col rounded-3xl border border-plug-line bg-white p-5 shadow-sm">
             <div class="flex items-start justify-between gap-3">
-                <span class="rounded-full bg-plug-navy px-3 py-1 font-display text-xs font-bold tracking-wide text-white">{{ $item->case_code }}</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="rounded-full bg-plug-navy px-3 py-1 font-display text-xs font-bold tracking-wide text-white">{{ $item->case_code }}</span>
+                    @if ($item->page_number)
+                        <span class="rounded-full bg-plug-cream px-2.5 py-1 font-display text-xs font-bold text-plug-ink">Hal. {{ $item->page_number }}</span>
+                    @endif
+                </div>
                 <div class="flex flex-wrap justify-end gap-1.5">
                     @if (filled($item->info_text))
                         <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800">Teks sudah ada</span>

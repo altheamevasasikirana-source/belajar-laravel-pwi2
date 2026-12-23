@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -9,167 +10,132 @@ namespace PlugIt.Api
     public class PlugitApiClient : MonoBehaviour
     {
         private const string TokenPrefsKey = "PLUGIT_API_TOKEN";
+        private const string UserPrefsKey = "PLUGIT_USER_JSON";
+        private const string OfflineScansPrefsKey = "PLUGIT_OFFLINE_SCANS";
+        private const string CachedCasesPrefsKey = "PLUGIT_CACHED_CASES";
 
         [Header("Konfigurasi Server Laravel")]
-        [Tooltip("Ganti dengan IP/Domain VPS saat deploy, misal: https://plugit.domainkamu.com/api/plugit")]
-        public string baseUrl = "http://127.0.0.1:8000/api/plugit";
+        [Tooltip("Untuk VPS kelompok 23: https://kelompok23.202.10.47.91.sslip.io/api/plugit")]
+        public string baseUrl = "https://kelompok23.202.10.47.91.sslip.io/api/plugit";
 
         public string AuthToken { get; private set; }
         public UserData CurrentUser { get; private set; }
 
         public bool IsLoggedIn => !string.IsNullOrEmpty(AuthToken);
 
+        // Mencatat marker yang sudah di-scan pada sesi aplikasi saat ini (1x per halaman per sesi)
+        private readonly HashSet<string> _scannedThisSession = new HashSet<string>();
+        private readonly Dictionary<string, CaseItem> _caseCacheByMarker = new Dictionary<string, CaseItem>();
+        private bool _isFlushingOffline;
+
         private void Awake()
         {
             AuthToken = PlayerPrefs.GetString(TokenPrefsKey, string.Empty);
-        }
-
-        public void Register(
-            string playerName,
-            string username,
-            string email,
-            string password,
-            Action<AuthData> onSuccess,
-            Action<string> onError)
-        {
-            var payload = new RegisterRequest
+            string userJson = PlayerPrefs.GetString(UserPrefsKey, string.Empty);
+            if (!string.IsNullOrEmpty(userJson))
             {
-                name = playerName,
-                username = username,
-                email = email,
-                password = password
-            };
-
-            StartCoroutine(SendJsonRequest(
-                $"{baseUrl}/register",
-                "POST",
-                JsonUtility.ToJson(payload),
-                false,
-                json =>
-                {
-                    var res = JsonUtility.FromJson<AuthResponse>(json);
-                    if (res != null && res.success && res.data != null)
-                    {
-                        SaveSession(res.data);
-                        onSuccess?.Invoke(res.data);
-                    }
-                    else
-                    {
-                        onError?.Invoke(res != null ? res.message : "Registrasi gagal.");
-                    }
-                },
-                onError
-            ));
-        }
-
-        public void Login(
-            string usernameOrEmail,
-            string password,
-            Action<AuthData> onSuccess,
-            Action<string> onError)
-        {
-            var payload = new LoginRequest
-            {
-                login = usernameOrEmail,
-                password = password
-            };
-
-            StartCoroutine(SendJsonRequest(
-                $"{baseUrl}/login",
-                "POST",
-                JsonUtility.ToJson(payload),
-                false,
-                json =>
-                {
-                    var res = JsonUtility.FromJson<AuthResponse>(json);
-                    if (res != null && res.success && res.data != null)
-                    {
-                        SaveSession(res.data);
-                        onSuccess?.Invoke(res.data);
-                    }
-                    else
-                    {
-                        onError?.Invoke(res != null ? res.message : "Login gagal.");
-                    }
-                },
-                onError
-            ));
-        }
-
-        public void Logout(Action onComplete = null)
-        {
-            if (!IsLoggedIn)
-            {
-                ClearSession();
-                onComplete?.Invoke();
-                return;
+                CurrentUser = JsonUtility.FromJson<UserData>(userJson);
             }
 
+            LoadCachedCases();
+        }
+
+        private void Start()
+        {
+            if (IsLoggedIn)
+            {
+                FlushOfflineScans();
+            }
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (hasFocus && IsLoggedIn)
+            {
+                FlushOfflineScans();
+            }
+        }
+
+        /// <summary>
+        /// Login cepat: pemain cukup mengisi nama. Server membuat username pemain_xxxxxxxx otomatis
+        /// dan token disimpan di HP agar tidak perlu login ulang.
+        /// </summary>
+        public void QuickRegister(string playerName, Action<AuthData> onSuccess, Action<string> onError)
+        {
+            var payload = new QuickRegisterRequest { name = playerName };
+
             StartCoroutine(SendJsonRequest(
-                $"{baseUrl}/logout",
+                $"{baseUrl}/quick-register",
                 "POST",
-                "{}",
-                true,
-                _ =>
+                JsonUtility.ToJson(payload),
+                false,
+                json =>
                 {
-                    ClearSession();
-                    onComplete?.Invoke();
+                    var res = JsonUtility.FromJson<AuthResponse>(json);
+                    if (res != null && res.success && res.data != null)
+                    {
+                        SaveSession(res.data);
+                        FlushOfflineScans();
+                        onSuccess?.Invoke(res.data);
+                    }
+                    else
+                    {
+                        onError?.Invoke(res != null ? res.message : "Gagal membuat akun pemain.");
+                    }
                 },
-                _ =>
-                {
-                    ClearSession();
-                    onComplete?.Invoke();
-                }
+                (err, _) => onError?.Invoke(err)
             ));
         }
 
         /// <summary>
-        /// Ambil materi berdasarkan tab: "belajar", "kartu", "tutorial", atau "" untuk semua.
+        /// Mengambil teks Informasi untuk marker Vuforia tertentu dari server (fallback ke cache lokal jika offline).
         /// </summary>
-        public void GetMaterials(
-            string category,
-            Action<MaterialItem[]> onSuccess,
-            Action<string> onError)
+        public void GetCaseByMarker(string markerName, Action<CaseItem> onSuccess, Action<string> onError)
         {
-            string url = string.IsNullOrEmpty(category)
-                ? $"{baseUrl}/materials"
-                : $"{baseUrl}/materials?category={UnityWebRequest.EscapeURL(category)}";
+            if (string.IsNullOrWhiteSpace(markerName))
+            {
+                onError?.Invoke("Nama marker kosong.");
+                return;
+            }
 
+            string escaped = UnityWebRequest.EscapeURL(markerName);
             StartCoroutine(SendJsonRequest(
-                url,
+                $"{baseUrl}/cases/{escaped}",
                 "GET",
                 null,
                 false,
                 json =>
                 {
-                    var res = JsonUtility.FromJson<MaterialListResponse>(json);
-                    if (res != null && res.success)
+                    var res = JsonUtility.FromJson<CaseSingleResponse>(json);
+                    if (res != null && res.success && res.data != null)
                     {
-                        onSuccess?.Invoke(res.data ?? Array.Empty<MaterialItem>());
+                        if (!string.IsNullOrEmpty(res.data.marker_name))
+                        {
+                            _caseCacheByMarker[res.data.marker_name] = res.data;
+                            SaveCachedCases();
+                        }
+                        onSuccess?.Invoke(res.data);
                     }
                     else
                     {
-                        onError?.Invoke(res != null ? res.message : "Gagal memuat materi.");
+                        onError?.Invoke(res != null ? res.message : "Halaman buku tidak ditemukan.");
                     }
                 },
-                onError
+                (err, isNetworkError) =>
+                {
+                    if (isNetworkError && _caseCacheByMarker.TryGetValue(markerName, out var cached))
+                    {
+                        onSuccess?.Invoke(cached);
+                        return;
+                    }
+                    onError?.Invoke(err);
+                }
             ));
         }
 
-        public void DownloadMaterialImage(
-            string imageUrl,
-            Action<Texture2D> onSuccess,
-            Action<string> onError)
-        {
-            if (string.IsNullOrEmpty(imageUrl))
-            {
-                onError?.Invoke("URL gambar kosong.");
-                return;
-            }
-
-            StartCoroutine(DownloadTextureCoroutine(imageUrl, onSuccess, onError));
-        }
-
+        /// <summary>
+        /// Ambil semua halaman buku aktif dan simpan di cache lokal.
+        /// </summary>
         public void GetCases(Action<CaseItem[]> onSuccess, Action<string> onError)
         {
             StartCoroutine(SendJsonRequest(
@@ -182,100 +148,228 @@ namespace PlugIt.Api
                     var res = JsonUtility.FromJson<CaseListResponse>(json);
                     if (res != null && res.success)
                     {
-                        onSuccess?.Invoke(res.data ?? Array.Empty<CaseItem>());
+                        var list = res.data ?? Array.Empty<CaseItem>();
+                        foreach (var item in list)
+                        {
+                            if (!string.IsNullOrEmpty(item.marker_name))
+                            {
+                                _caseCacheByMarker[item.marker_name] = item;
+                            }
+                        }
+                        SaveCachedCases();
+                        onSuccess?.Invoke(list);
                     }
                     else
                     {
-                        onError?.Invoke(res != null ? res.message : "Gagal memuat daftar kasus.");
+                        onError?.Invoke(res != null ? res.message : "Gagal memuat halaman buku.");
                     }
                 },
-                onError
+                (err, _) => onError?.Invoke(err)
             ));
         }
 
         /// <summary>
-        /// Ambil detail 1 kasus beserta info_text untuk Button Informasi 3D berdasarkan case_code (misal "KASUS-01") atau marker_name.
+        /// Mencatat scan halaman buku ke server (1x per marker per sesi aplikasi).
+        /// Jika sedang offline, scan disimpan di HP dan otomatis dikirim ulang saat online.
         /// </summary>
-        public void GetCaseDetail(string caseCodeOrMarker, Action<CaseItem> onSuccess, Action<string> onError)
+        public void RecordScan(string markerName, Action<ScanData> onSuccess = null, Action<string> onError = null)
         {
-            string escaped = UnityWebRequest.EscapeURL(caseCodeOrMarker);
-            StartCoroutine(SendJsonRequest(
-                $"{baseUrl}/cases/{escaped}",
-                "GET",
-                null,
-                false,
-                json =>
-                {
-                    var res = JsonUtility.FromJson<CaseSingleResponse>(json);
-                    if (res != null && res.success && res.data != null)
-                    {
-                        onSuccess?.Invoke(res.data);
-                    }
-                    else
-                    {
-                        onError?.Invoke(res != null ? res.message : "Gagal memuat detail kasus.");
-                    }
-                },
-                onError
-            ));
-        }
-
-        public void GetMyProgress(Action<ProgressItem[]> onSuccess, Action<string> onError)
-        {
-            StartCoroutine(SendJsonRequest(
-                $"{baseUrl}/progress",
-                "GET",
-                null,
-                true,
-                json =>
-                {
-                    var res = JsonUtility.FromJson<ProgressListResponse>(json);
-                    if (res != null && res.success)
-                    {
-                        onSuccess?.Invoke(res.data ?? Array.Empty<ProgressItem>());
-                    }
-                    else
-                    {
-                        onError?.Invoke(res != null ? res.message : "Gagal memuat progres.");
-                    }
-                },
-                onError
-            ));
-        }
-
-        public void SaveProgress(
-            string caseCode,
-            string endingAchieved,
-            string notes,
-            Action<ProgressItem> onSuccess,
-            Action<string> onError)
-        {
-            var payload = new SaveProgressRequest
+            if (string.IsNullOrWhiteSpace(markerName))
             {
-                case_code = caseCode,
-                ending_achieved = endingAchieved,
-                notes = notes
+                onError?.Invoke("Nama marker kosong.");
+                return;
+            }
+
+            if (_scannedThisSession.Contains(markerName))
+            {
+                return;
+            }
+
+            _scannedThisSession.Add(markerName);
+
+            var payload = new ScanRequest
+            {
+                marker_name = markerName,
+                scanned_at = DateTime.UtcNow.ToString("o")
             };
 
-            StartCoroutine(SendJsonRequest(
-                $"{baseUrl}/progress",
+            if (!IsLoggedIn || Application.internetReachability == NetworkReachability.NotReachable)
+            {
+                EnqueueOfflineScan(payload);
+                onError?.Invoke("Sedang offline. Scan disimpan di HP dan akan dikirim saat koneksi kembali.");
+                return;
+            }
+
+            StartCoroutine(SendScanCoroutine(payload, onSuccess, onError));
+        }
+
+        /// <summary>
+        /// Mengirim ulang antrean scan yang tertunda saat offline.
+        /// </summary>
+        public void FlushOfflineScans()
+        {
+            if (_isFlushingOffline || !IsLoggedIn)
+            {
+                return;
+            }
+
+            if (Application.internetReachability == NetworkReachability.NotReachable)
+            {
+                return;
+            }
+
+            var queue = LoadOfflineQueue();
+            if (queue.items.Count == 0)
+            {
+                return;
+            }
+
+            StartCoroutine(FlushOfflineScansCoroutine());
+        }
+
+        public void ClearSession()
+        {
+            AuthToken = string.Empty;
+            CurrentUser = null;
+            _scannedThisSession.Clear();
+            PlayerPrefs.DeleteKey(TokenPrefsKey);
+            PlayerPrefs.DeleteKey(UserPrefsKey);
+            PlayerPrefs.Save();
+        }
+
+        private IEnumerator SendScanCoroutine(
+            ScanRequest payload,
+            Action<ScanData> onSuccess,
+            Action<string> onError)
+        {
+            yield return SendJsonRequest(
+                $"{baseUrl}/scan",
                 "POST",
                 JsonUtility.ToJson(payload),
                 true,
                 json =>
                 {
-                    var res = JsonUtility.FromJson<ProgressSaveResponse>(json);
-                    if (res != null && res.success && res.data != null)
+                    var res = JsonUtility.FromJson<ScanResponse>(json);
+                    if (res != null && res.success)
                     {
                         onSuccess?.Invoke(res.data);
+                        FlushOfflineScans();
                     }
                     else
                     {
-                        onError?.Invoke(res != null ? res.message : "Gagal menyimpan progres.");
+                        onError?.Invoke(res != null ? res.message : "Gagal mencatat scan.");
                     }
                 },
-                onError
-            ));
+                (err, isNetworkError) =>
+                {
+                    if (isNetworkError)
+                    {
+                        EnqueueOfflineScan(payload);
+                    }
+                    onError?.Invoke(err);
+                }
+            );
+        }
+
+        private IEnumerator FlushOfflineScansCoroutine()
+        {
+            _isFlushingOffline = true;
+            var queue = LoadOfflineQueue();
+            var remaining = new List<ScanRequest>();
+            bool stopFlush = false;
+
+            for (int i = 0; i < queue.items.Count; i++)
+            {
+                if (stopFlush)
+                {
+                    remaining.Add(queue.items[i]);
+                    continue;
+                }
+
+                var item = queue.items[i];
+                bool sent = false;
+                bool networkFailed = false;
+
+                yield return SendJsonRequest(
+                    $"{baseUrl}/scan",
+                    "POST",
+                    JsonUtility.ToJson(item),
+                    true,
+                    _ => sent = true,
+                    (_, isNetErr) => networkFailed = isNetErr
+                );
+
+                if (!sent)
+                {
+                    if (networkFailed)
+                    {
+                        remaining.Add(item);
+                        stopFlush = true;
+                    }
+                }
+            }
+
+            SaveOfflineQueue(new OfflineScanQueue { items = remaining });
+            _isFlushingOffline = false;
+        }
+
+        private void EnqueueOfflineScan(ScanRequest item)
+        {
+            var queue = LoadOfflineQueue();
+            queue.items.Add(item);
+            SaveOfflineQueue(queue);
+        }
+
+        private OfflineScanQueue LoadOfflineQueue()
+        {
+            string raw = PlayerPrefs.GetString(OfflineScansPrefsKey, string.Empty);
+            if (string.IsNullOrEmpty(raw))
+            {
+                return new OfflineScanQueue();
+            }
+
+            var queue = JsonUtility.FromJson<OfflineScanQueue>(raw);
+            return queue ?? new OfflineScanQueue();
+        }
+
+        private void SaveOfflineQueue(OfflineScanQueue queue)
+        {
+            PlayerPrefs.SetString(OfflineScansPrefsKey, JsonUtility.ToJson(queue));
+            PlayerPrefs.Save();
+        }
+
+        private void LoadCachedCases()
+        {
+            string raw = PlayerPrefs.GetString(CachedCasesPrefsKey, string.Empty);
+            if (string.IsNullOrEmpty(raw))
+            {
+                return;
+            }
+
+            var wrapper = JsonUtility.FromJson<CaseListResponse>(raw);
+            if (wrapper != null && wrapper.data != null)
+            {
+                foreach (var item in wrapper.data)
+                {
+                    if (!string.IsNullOrEmpty(item.marker_name))
+                    {
+                        _caseCacheByMarker[item.marker_name] = item;
+                    }
+                }
+            }
+        }
+
+        private void SaveCachedCases()
+        {
+            var list = new List<CaseItem>(_caseCacheByMarker.Values);
+            var wrapper = new CaseListResponse
+            {
+                success = true,
+                data = list.ToArray(),
+                total_data = list.Count
+            };
+            PlayerPrefs.SetString(CachedCasesPrefsKey, JsonUtility.ToJson(wrapper));
+            PlayerPrefs.Save();
         }
 
         private void SaveSession(AuthData data)
@@ -283,14 +377,7 @@ namespace PlugIt.Api
             AuthToken = data.token;
             CurrentUser = data.user;
             PlayerPrefs.SetString(TokenPrefsKey, AuthToken);
-            PlayerPrefs.Save();
-        }
-
-        public void ClearSession()
-        {
-            AuthToken = string.Empty;
-            CurrentUser = null;
-            PlayerPrefs.DeleteKey(TokenPrefsKey);
+            PlayerPrefs.SetString(UserPrefsKey, JsonUtility.ToJson(data.user));
             PlayerPrefs.Save();
         }
 
@@ -300,7 +387,7 @@ namespace PlugIt.Api
             string jsonBody,
             bool requireAuth,
             Action<string> onSuccess,
-            Action<string> onError)
+            Action<string, bool> onError)
         {
             using (var request = new UnityWebRequest(url, method))
             {
@@ -318,7 +405,7 @@ namespace PlugIt.Api
                 {
                     if (!IsLoggedIn)
                     {
-                        onError?.Invoke("Pemain belum login.");
+                        onError?.Invoke("Pemain belum login.", false);
                         yield break;
                     }
                     request.SetRequestHeader("Authorization", $"Bearer {AuthToken}");
@@ -334,29 +421,9 @@ namespace PlugIt.Api
                 }
                 else
                 {
+                    bool isNetworkError = request.result == UnityWebRequest.Result.ConnectionError;
                     string serverMessage = TryExtractErrorMessage(responseText);
-                    onError?.Invoke(!string.IsNullOrEmpty(serverMessage) ? serverMessage : request.error);
-                }
-            }
-        }
-
-        private IEnumerator DownloadTextureCoroutine(
-            string url,
-            Action<Texture2D> onSuccess,
-            Action<string> onError)
-        {
-            using (var request = UnityWebRequestTexture.GetTexture(url))
-            {
-                yield return request.SendWebRequest();
-
-                if (request.result == UnityWebRequest.Result.Success)
-                {
-                    Texture2D texture = DownloadHandlerTexture.GetContent(request);
-                    onSuccess?.Invoke(texture);
-                }
-                else
-                {
-                    onError?.Invoke(request.error);
+                    onError?.Invoke(!string.IsNullOrEmpty(serverMessage) ? serverMessage : request.error, isNetworkError);
                 }
             }
         }

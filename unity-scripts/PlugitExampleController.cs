@@ -5,123 +5,105 @@ using PlugIt.Api;
 namespace PlugIt.Examples
 {
     /// <summary>
-    /// Contoh script UI untuk menghubungkan tombol Login, Tab Materi, dan Simpan Progres Kasus di Unity.
-    /// Pasang di GameObject bersama PlugitApiClient, lalu hubungkan field di Inspector.
+    /// Contoh menghubungkan Login (nama saja), Vuforia Target Found (scan + ambil teks Informasi),
+    /// dan tombol Informasi di Unity dengan PlugitApiClient.
     /// </summary>
     public class PlugitExampleController : MonoBehaviour
     {
         [SerializeField] private PlugitApiClient apiClient;
 
-        [Header("Contoh Input Login")]
-        [SerializeField] private InputField usernameInput;
-        [SerializeField] private InputField passwordInput;
+        [Header("Layar Login (cukup isi nama)")]
+        [SerializeField] private GameObject loginPanel;
+        [SerializeField] private InputField namaInput;
         [SerializeField] private Text statusText;
 
-        [Header("Contoh Tampilan Materi")]
-        [SerializeField] private Text materiTitleText;
-        [SerializeField] private Text materiContentText;
-        [SerializeField] private RawImage materiImage;
-
-        [Header("Contoh Panel Button Informasi 3D")]
+        [Header("Pop-up Tombol Informasi 3D")]
+        [SerializeField] private GameObject infoPanel;
         [SerializeField] private Text infoTitleText;
         [SerializeField] private Text infoDetailText;
 
-        public void OnClickLogin()
+        private string _currentMarkerName;
+
+        private void Start()
         {
-            apiClient.Login(
-                usernameInput.text,
-                passwordInput.text,
+            // Jika token sudah tersimpan di HP, pemain tidak perlu login ulang
+            if (apiClient.IsLoggedIn)
+            {
+                if (loginPanel != null) loginPanel.SetActive(false);
+                if (statusText != null && apiClient.CurrentUser != null)
+                {
+                    statusText.text = $"Halo {apiClient.CurrentUser.name}";
+                }
+            }
+        }
+
+        public void OnClickMasuk()
+        {
+            string nama = namaInput != null ? namaInput.text.Trim() : string.Empty;
+            if (string.IsNullOrEmpty(nama))
+            {
+                if (statusText != null) statusText.text = "Nama tidak boleh kosong.";
+                return;
+            }
+
+            apiClient.QuickRegister(
+                nama,
                 authData =>
                 {
-                    statusText.text = $"Login sukses! Halo {authData.user.name}";
-                },
-                error =>
-                {
-                    statusText.text = $"Login gagal: {error}";
-                }
-            );
-        }
-
-        public void OnClickLoadBelajar() => LoadFirstMaterialByCategory("belajar");
-        public void OnClickLoadKartu() => LoadFirstMaterialByCategory("kartu");
-        public void OnClickLoadTutorial() => LoadFirstMaterialByCategory("tutorial");
-
-        private void LoadFirstMaterialByCategory(string category)
-        {
-            apiClient.GetMaterials(
-                category,
-                items =>
-                {
-                    if (items.Length == 0)
+                    if (loginPanel != null) loginPanel.SetActive(false);
+                    if (statusText != null)
                     {
-                        statusText.text = $"Belum ada materi pada tab {category}.";
-                        return;
-                    }
-
-                    var first = items[0];
-                    materiTitleText.text = first.title;
-                    materiContentText.text = first.content;
-
-                    if (!string.IsNullOrEmpty(first.image_url) && materiImage != null)
-                    {
-                        apiClient.DownloadMaterialImage(
-                            first.image_url,
-                            texture => materiImage.texture = texture,
-                            err => Debug.LogWarning($"Gagal memuat gambar: {err}")
-                        );
+                        statusText.text = $"Selamat datang {authData.user.name} ({authData.user.username})";
                     }
                 },
                 error =>
                 {
-                    statusText.text = $"Gagal mengambil materi: {error}";
+                    if (statusText != null) statusText.text = $"Gagal masuk: {error}";
                 }
             );
         }
 
         /// <summary>
-        /// Panggil method ini saat pemain menekan Button Informasi pada objek 3D yang sedang di-scan.
-        /// Contoh: OnClickInfoButton("KASUS-01") atau pakai marker_name ("Marker_Kasus_1").
+        /// Panggil dari event OnTargetFound Vuforia dengan parameter ImageTargetBehaviour.TargetName.
         /// </summary>
-        public void OnClickInfoButton(string caseCodeOrMarker)
+        public void OnVuforiaTargetFound(string targetName)
         {
-            apiClient.GetCaseDetail(
-                caseCodeOrMarker,
-                caseItem =>
+            _currentMarkerName = targetName;
+
+            // 1. Catat scan halaman ke server (otomatis 1x per halaman per sesi, atau antre jika offline)
+            apiClient.RecordScan(targetName);
+
+            // 2. Ambil teks Informasi terbaru dari server untuk halaman ini
+            apiClient.GetCaseByMarker(
+                targetName,
+                page =>
                 {
-                    if (infoTitleText != null) infoTitleText.text = caseItem.title;
-                    if (infoDetailText != null)
-                    {
-                        infoDetailText.text = !string.IsNullOrEmpty(caseItem.info_text)
-                            ? caseItem.info_text
-                            : caseItem.description;
-                    }
+                    if (infoTitleText != null) infoTitleText.text = page.title;
+                    if (infoDetailText != null) infoDetailText.text = page.info_text;
                 },
                 error =>
                 {
-                    statusText.text = $"Gagal memuat info 3D: {error}";
+                    Debug.LogWarning($"Gagal mengambil teks informasi untuk {targetName}: {error}");
                 }
             );
         }
 
-        /// <summary>
-        /// Panggil method ini saat pemain menyelesaikan interaksi AR (scan / baca info / simpan foto).
-        /// Contoh: OnCaseCompleted("KASUS-01", "Sudah Foto AR", "Foto dengan frame disimpan ke galeri");
-        /// </summary>
-        public void OnCaseCompleted(string caseCode, string endingAchieved, string notes = "")
+        public void OnClickInfoButton()
         {
-            apiClient.SaveProgress(
-                caseCode,
-                endingAchieved,
-                notes,
-                progress =>
-                {
-                    statusText.text = $"Progres tersimpan: {progress.ending_achieved}";
-                },
-                error =>
-                {
-                    statusText.text = $"Gagal menyimpan progres: {error}";
-                }
-            );
+            if (infoPanel != null) infoPanel.SetActive(true);
+
+            if (!string.IsNullOrEmpty(_currentMarkerName))
+            {
+                apiClient.GetCaseByMarker(
+                    _currentMarkerName,
+                    page =>
+                    {
+                        if (infoTitleText != null) infoTitleText.text = page.title;
+                        if (infoDetailText != null) infoDetailText.text = page.info_text;
+                    },
+                    null
+                );
+            }
         }
     }
 }

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\GameCase;
 use App\Models\Material;
 use App\Models\PlayerProgress;
+use App\Models\PlayerScan;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -94,6 +95,7 @@ class PlugitSeeder extends Seeder
         $cases = [
             [
                 'case_code' => 'KASUS-01',
+                'page_number' => 10,
                 'marker_name' => 'Marker_Bab_1',
                 'title' => 'Bab 1: Pisau di Dapur',
                 'object_3d_name' => 'Objek 3D Pembekuan Darah - Luka Gores Lutut',
@@ -104,6 +106,7 @@ class PlugitSeeder extends Seeder
             ],
             [
                 'case_code' => 'KASUS-02',
+                'page_number' => 20,
                 'marker_name' => 'Marker_Bab_2',
                 'title' => 'Bab 2: Paku di Halaman',
                 'object_3d_name' => 'Objek 3D Kuman Tetanus - Luka Tusuk Paku Berkarat',
@@ -114,6 +117,7 @@ class PlugitSeeder extends Seeder
             ],
             [
                 'case_code' => 'KASUS-03',
+                'page_number' => 27,
                 'marker_name' => 'Marker_Bab_3',
                 'title' => 'Bab 3: Kawat di Pagar',
                 'object_3d_name' => 'Objek 3D Tekanan & Jahitan - Luka Robek Lengan',
@@ -138,6 +142,15 @@ class PlugitSeeder extends Seeder
                 'ending_achieved' => 'Ending Baik 1 - Sembuh bersih (Penolong Cepat)',
                 'notes' => 'Membersihkan luka dengan air mengalir, menutup kasa tepat di atas luka, dan rutin merawat luka.',
                 'played_at' => now(),
+            ]
+        );
+
+        PlayerScan::updateOrCreate(
+            ['user_id' => $player->id, 'game_case_id' => $caseModels['KASUS-01']->id],
+            [
+                'first_scanned_at' => now()->subMinutes(10),
+                'last_scanned_at' => now(),
+                'scan_count' => 1,
             ]
         );
     }

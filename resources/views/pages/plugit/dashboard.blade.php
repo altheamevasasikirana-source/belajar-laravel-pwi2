@@ -39,6 +39,7 @@
         <table class="min-w-full text-left text-sm">
             <thead class="bg-plug-cream text-xs uppercase tracking-wider text-plug-muted">
                 <tr>
+                    <th class="px-4 py-3 font-bold md:px-6">Hal.</th>
                     <th class="px-4 py-3 font-bold md:px-6">Kode</th>
                     <th class="px-4 py-3 font-bold md:px-6">Judul</th>
                     <th class="px-4 py-3 font-bold md:px-6">Marker</th>
@@ -50,6 +51,7 @@
             <tbody class="divide-y divide-plug-line">
                 @forelse ($pages as $item)
                     <tr>
+                        <td class="px-4 py-3 font-display text-base font-bold text-plug-blue md:px-6">{{ $item->page_number ?? '-' }}</td>
                         <td class="px-4 py-3 md:px-6">
                             <span class="rounded-full bg-plug-navy px-2.5 py-0.5 font-display text-xs font-bold text-white">{{ $item->case_code }}</span>
                         </td>
@@ -75,7 +77,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="px-6 py-10 text-center text-plug-muted">Belum ada halaman buku.</td>
+                        <td colspan="7" class="px-6 py-10 text-center text-plug-muted">Belum ada halaman buku.</td>
                     </tr>
                 @endforelse
             </tbody>

@@ -1,7 +1,14 @@
 using System;
+using System.Collections.Generic;
 
 namespace PlugIt.Api
 {
+    [Serializable]
+    public class QuickRegisterRequest
+    {
+        public string name;
+    }
+
     [Serializable]
     public class RegisterRequest
     {
@@ -16,6 +23,19 @@ namespace PlugIt.Api
     {
         public string login;
         public string password;
+    }
+
+    [Serializable]
+    public class ScanRequest
+    {
+        public string marker_name;
+        public string scanned_at;
+    }
+
+    [Serializable]
+    public class OfflineScanQueue
+    {
+        public List<ScanRequest> items = new List<ScanRequest>();
     }
 
     [Serializable]
@@ -78,6 +98,7 @@ namespace PlugIt.Api
     {
         public int id;
         public string case_code;
+        public int page_number;
         public string marker_name;
         public string title;
         public string object_3d_name;
@@ -102,6 +123,22 @@ namespace PlugIt.Api
         public string message;
         public int total_data;
         public CaseItem[] data;
+    }
+
+    [Serializable]
+    public class ScanData
+    {
+        public int page_number;
+        public string marker_name;
+        public int scan_count;
+    }
+
+    [Serializable]
+    public class ScanResponse
+    {
+        public bool success;
+        public string message;
+        public ScanData data;
     }
 
     [Serializable]
