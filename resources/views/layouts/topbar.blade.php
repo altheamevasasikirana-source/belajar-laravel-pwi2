@@ -3,6 +3,7 @@
         request()->is('plugit/cases*') => 'Halaman Buku',
         request()->is('plugit/materials*') => 'Materi Belajar',
         request()->is('plugit/players*') => 'Pemain',
+        request()->is('plugit/akun*') => 'Pengaturan Akun',
         default => 'Dashboard',
     };
 @endphp
