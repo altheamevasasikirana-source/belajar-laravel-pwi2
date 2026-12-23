@@ -10,7 +10,7 @@
 <div class="mx-auto mt-6 max-w-md overflow-hidden rounded-3xl border border-plug-line bg-white shadow-lg">
     <div class="bg-plug-blue px-8 py-10 text-center text-white">
         <p class="font-display text-5xl font-bold tracking-wide">PLUG IT!</p>
-        <p class="mt-2 text-sm font-semibold opacity-90">Step the Bleeding, Save the Body</p>
+        <p class="mt-2 text-sm font-semibold opacity-90">Stop the Bleeding, Save the Body</p>
     </div>
 
     <form action="/plugit/login" method="POST" class="space-y-5 p-8">
