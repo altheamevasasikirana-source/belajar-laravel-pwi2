@@ -37,15 +37,16 @@ class PlugitIntegrationTest extends TestCase
             ->assertStatus(200)
             ->assertJsonCount(24, 'data');
 
-        $this->getJson('/api/plugit/cases/Hal16')
+        $this->getJson('/api/plugit/cases/hal16')
             ->assertStatus(200)
             ->assertJsonPath('data.case_code', 'HAL-16')
+            ->assertJsonPath('data.marker_name', 'hal16')
             ->assertJsonPath('data.page_number', 16);
 
         // Catat scan halaman (termasuk dengan scanned_at dari antrean offline)
         $this->withHeader('Authorization', 'Bearer ' . $token)
             ->postJson('/api/plugit/scan', [
-                'marker_name' => 'Hal15',
+                'marker_name' => 'hal15',
                 'scanned_at' => '2026-12-23T08:00:00Z',
             ])
             ->assertStatus(200)
@@ -54,7 +55,7 @@ class PlugitIntegrationTest extends TestCase
 
         $this->withHeader('Authorization', 'Bearer ' . $token)
             ->postJson('/api/plugit/scan', [
-                'marker_name' => 'Hal16',
+                'marker_name' => 'hal16',
             ])
             ->assertStatus(200)
             ->assertJsonPath('data.page_number', 16)

@@ -29,14 +29,16 @@ class CaseApiController extends Controller
      */
     public function show(string $codeOrId): JsonResponse
     {
+        $lower = strtolower($codeOrId);
+
         $gameCase = GameCase::where('is_active', true)
-            ->where(function ($query) use ($codeOrId) {
+            ->where(function ($query) use ($codeOrId, $lower) {
                 if (ctype_digit($codeOrId)) {
                     $query->where('id', (int) $codeOrId)
                         ->orWhere('case_code', $codeOrId)
-                        ->orWhere('marker_name', $codeOrId);
+                        ->orWhereRaw('LOWER(marker_name) = ?', [$lower]);
                 } else {
-                    $query->where('marker_name', $codeOrId)
+                    $query->whereRaw('LOWER(marker_name) = ?', [$lower])
                         ->orWhere('case_code', strtoupper($codeOrId));
                 }
             })

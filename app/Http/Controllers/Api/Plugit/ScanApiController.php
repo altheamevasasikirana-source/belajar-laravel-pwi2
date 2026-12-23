@@ -33,8 +33,9 @@ class ScanApiController extends Controller
             ], 422);
         }
 
+        $markerLower = strtolower((string) $request->input('marker_name'));
         $gameCase = GameCase::where('is_active', true)
-            ->where('marker_name', $request->input('marker_name'))
+            ->whereRaw('LOWER(marker_name) = ?', [$markerLower])
             ->first();
 
         if (!$gameCase) {
