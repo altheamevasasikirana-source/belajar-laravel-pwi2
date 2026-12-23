@@ -15,8 +15,8 @@ namespace PlugIt.Api
         private const string CachedCasesPrefsKey = "PLUGIT_CACHED_CASES";
 
         [Header("Konfigurasi Server Laravel")]
-        [Tooltip("Untuk VPS kelompok 23: https://kelompok23.202.10.47.91.sslip.io/api/plugit")]
-        public string baseUrl = "https://kelompok23.202.10.47.91.sslip.io/api/plugit";
+        [Tooltip("Lokal: http://127.0.0.1:8000/api/plugit | VPS: https://kelompok23.202.10.47.91.sslip.io/api/plugit")]
+        public string baseUrl = "http://127.0.0.1:8000/api/plugit";
 
         public string AuthToken { get; private set; }
         public UserData CurrentUser { get; private set; }

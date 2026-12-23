@@ -3,8 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\GameCase;
-use App\Models\Material;
-use App\Models\PlayerProgress;
 use App\Models\PlayerScan;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -33,125 +31,74 @@ class PlugitSeeder extends Seeder
             ]
         );
 
-        $materials = [
+        // 24 marker halaman buku sesuai scene ScanAR di Unity (Hal15 .. Hal58)
+        $pages = [
             [
-                'category' => 'belajar',
-                'title' => 'Mekanisme Pembekuan Darah (4 Tahap)',
-                'content' => "1. Pembuluh menyempit (Vaso mengerut sekitar 30 menit untuk mengurangi darah keluar).\n2. Sumbat sementara (Sekitar 15 detik hingga 3 menit, Lemi/vWF menempelkan Plug/trombosit ke dinding luka).\n3. Jaring penguat (Trombin mengubah benang menjadi Fibrin untuk mengunci sumbat luka).\n4. Pengerutan dan perbaikan (Tepi pembuluh mendekat, sel memperbaiki dinding, dan luka menutup).",
-                'image_path' => null,
-                'sort_order' => 1,
-                'is_active' => true,
+                'page' => 15,
+                'title' => 'Halaman 15 — Pembuluh Menyempit & Sumbat Awal',
+                'info_text' => 'Saat luka terjadi, pembuluh darah (Vaso) langsung mengerut untuk mengurangi darah yang keluar. Setelah itu trombosit (Plug) mulai berkumpul membentuk sumbat awal.',
             ],
             [
-                'category' => 'belajar',
-                'title' => 'Kenalan dengan Tokoh Pembekuan Darah',
-                'content' => "Plug: keping penambal luka (trombosit) yang dibuat di sumsum tulang.\nVaso: dinding pembuluh darah yang mengerut saat terluka.\nLemi: lem darah (vWF) yang menempelkan Plug ke dinding luka.\nTiri: pemicu luka dari jaringan yang rusak.\nTrombin: pemberi aba-aba yang membentuk benang penguat.\nFibrin: benang penguat yang menjalin jaring pengunci sumbat luka.",
-                'image_path' => null,
-                'sort_order' => 2,
-                'is_active' => true,
+                'page' => 16,
+                'title' => 'Halaman 16 — Menutup Luka dengan Kasa',
+                'info_text' => 'Bantalan kasa harus diletakkan tepat di atas luka dan ditutup bersih agar kotoran serta kuman tidak masuk ke dalam luka.',
             ],
             [
-                'category' => 'belajar',
-                'title' => 'Penyakit Dalam Darah: Hemofilia, Trombosis, dan Efek Obat',
-                'content' => "Hemofilia: penyakit darah bawaan karena kekurangan faktor penguat darah (Faktor VIII), sehingga darah lebih lama membeku (gejala: sendi bengkak, memar besar, mimisan).\nTrombosis: gumpalan darah yang terbentuk di tempat yang tidak seharusnya (misal di kaki; gejala: kaki bengkak dan nyeri di satu sisi, berisiko menyumbat pembuluh lain).\nEfek Obat Pengencer Darah: Aspirin dan obat pereda nyeri NSAID dapat membuat trombosit (Plug) kurang bekerja baik sehingga memar dan mimisan lebih mudah muncul.",
-                'image_path' => null,
-                'sort_order' => 3,
-                'is_active' => true,
+                'page' => 18,
+                'title' => 'Halaman 18 — Sumbat Trombosit & Jaring Fibrin',
+                'info_text' => 'Sekitar 15 detik setelah luka, lem darah (Lemi/vWF) menempelkan Plug di dinding luka, lalu Trombin mengubah benang menjadi Fibrin yang menjalin jaring penguat.',
             ],
-            [
-                'category' => 'kartu',
-                'title' => 'Panduan Marker Buku AR PLUG IT!',
-                'content' => 'Cari halaman buku yang bertanda ikon tetesan darah dengan tanda +. Arahkan kamera aplikasi PLUG IT! ke gambar marker untuk memunculkan objek 3D pembekuan darah. Halaman dengan tanda centang hijau menandakan langkah belum selesai atau tidak memakai scan AR.',
-                'image_path' => null,
-                'sort_order' => 1,
-                'is_active' => true,
-            ],
-            [
-                'category' => 'tutorial',
-                'title' => 'Cara Menggunakan Fitur 360°, Informasi, dan Foto AR',
-                'content' => "1. Scan halaman kasus bertanda tetesan darah + hingga objek 3D muncul.\n2. Tekan tombol 360° untuk melihat sekeliling objek 3D dari buku.\n3. Tekan tombol Informasi untuk membaca penjelasan medis dari objek 3D tersebut.\n4. Tekan tombol Foto dan pilih Frame untuk menyimpan gambar ke galeri HP Android.",
-                'image_path' => null,
-                'sort_order' => 1,
-                'is_active' => true,
-            ],
+            ['page' => 20, 'title' => 'Halaman 20 — Pengantar Luka Paku Berkarat', 'info_text' => null],
+            ['page' => 22, 'title' => 'Halaman 22 — Membersihkan Luka Tusuk', 'info_text' => null],
+            ['page' => 28, 'title' => 'Halaman 28 — Menekan Perdarahan Luka Besar', 'info_text' => null],
+            ['page' => 29, 'title' => 'Halaman 29 — Dampak Luka Tidak Ditekan', 'info_text' => null],
+            ['page' => 30, 'title' => 'Halaman 30 — Penanganan di Fasilitas Kesehatan', 'info_text' => null],
+            ['page' => 31, 'title' => 'Halaman 31 — Pentingnya Jahitan Luka', 'info_text' => null],
+            ['page' => 33, 'title' => 'Halaman 33 — Perawatan Luka di Rumah', 'info_text' => null],
+            ['page' => 35, 'title' => 'Halaman 35 — Penentuan Hasil Cerita', 'info_text' => null],
+            ['page' => 39, 'title' => 'Halaman 39 — Ending Baik 2', 'info_text' => null],
+            ['page' => 40, 'title' => 'Halaman 40 — Ending Netral 2', 'info_text' => null],
+            ['page' => 41, 'title' => 'Halaman 41 — Ending Baik 1', 'info_text' => null],
+            ['page' => 42, 'title' => 'Halaman 42 — Kamus Pembekuan Darah', 'info_text' => null],
+            ['page' => 45, 'title' => 'Halaman 45 — Efek Obat Pengencer Darah', 'info_text' => null],
+            ['page' => 49, 'title' => 'Halaman 49 — Pengetahuan Tambahan Darah', 'info_text' => null],
+            ['page' => 51, 'title' => 'Halaman 51 — Marker Halaman 51', 'info_text' => null],
+            ['page' => 53, 'title' => 'Halaman 53 — Marker Halaman 53', 'info_text' => null],
+            ['page' => 54, 'title' => 'Halaman 54 — Marker Halaman 54', 'info_text' => null],
+            ['page' => 55, 'title' => 'Halaman 55 — Marker Halaman 55', 'info_text' => null],
+            ['page' => 56, 'title' => 'Halaman 56 — Marker Halaman 56', 'info_text' => null],
+            ['page' => 57, 'title' => 'Halaman 57 — Marker Halaman 57', 'info_text' => null],
+            ['page' => 58, 'title' => 'Halaman 58 — Marker Halaman 58', 'info_text' => null],
         ];
 
-        foreach ($materials as $item) {
-            Material::updateOrCreate(
-                ['category' => $item['category'], 'title' => $item['title']],
-                $item
+        $firstPage = null;
+        foreach ($pages as $item) {
+            $num = $item['page'];
+            $model = GameCase::updateOrCreate(
+                ['case_code' => 'HAL-' . $num],
+                [
+                    'page_number' => $num,
+                    'marker_name' => 'Hal' . $num,
+                    'title' => $item['title'],
+                    'info_text' => $item['info_text'],
+                    'is_active' => true,
+                ]
             );
+
+            if ($firstPage === null) {
+                $firstPage = $model;
+            }
         }
 
-        $sixEndings = [
-            'Ending Baik 1 - Sembuh bersih (Penolong Cepat)',
-            'Ending Baik 2 - Sadar dan memperbaiki (Penolong Teliti)',
-            'Ending Netral 1 - Sembuh lebih lambat (Penolong Sabar)',
-            'Ending Netral 2 - Pemeriksaan tertunda (Penolong Sabar)',
-            'Ending Buruk 1 - Luka bengkak dan bernanah (Penolong Belajar)',
-            'Ending Buruk 2 - Tetanus atau perdarahan tidak berhenti (Penolong Waspada)',
-        ];
-
-        $cases = [
-            [
-                'case_code' => 'KASUS-01',
-                'page_number' => 10,
-                'marker_name' => 'Marker_Bab_1',
-                'title' => 'Bab 1: Pisau di Dapur',
-                'object_3d_name' => 'Objek 3D Pembekuan Darah - Luka Gores Lutut',
-                'description' => 'Rafi membantu Ibu memotong sayur lalu pisau jatuh menggores lututnya. Pemain membantu keputusan membersihkan luka dengan air mengalir, menutup kasa tepat di atas luka, dan kontrol setelah dua hari.',
-                'info_text' => 'Penjelasan 3D Bab 1 (Pisau di Dapur): Saat lutut Rafi tergores pisau, Vaso (dinding pembuluh) langsung mengerut sekitar 30 menit untuk mengurangi darah keluar. Sekitar 15 detik kemudian, Lemi (vWF) menempelkan Plug (trombosit) membentuk sumbat dalam 1-3 menit, lalu Trombin dan Fibrin menjalin jaring penguat. Mencuci luka dengan air kotor atau menutup kasa tidak tepat membuat kuman masuk dan memperlambat penyembuhan.',
-                'available_endings' => $sixEndings,
-                'is_active' => true,
-            ],
-            [
-                'case_code' => 'KASUS-02',
-                'page_number' => 20,
-                'marker_name' => 'Marker_Bab_2',
-                'title' => 'Bab 2: Paku di Halaman',
-                'object_3d_name' => 'Objek 3D Kuman Tetanus - Luka Tusuk Paku Berkarat',
-                'description' => 'Rafi menginjak paku berkarat saat bermain bola bersama Ayah di halaman. Pemain memilih tindakan mencuci dengan air mengalir dan segera ke puskesmas untuk suntik tetanus.',
-                'info_text' => 'Penjelasan 3D Bab 2 (Paku di Halaman): Meskipun lukanya tampak kecil, paku berkarat membawa kuman tetanus yang masuk ke dalam luka tusuk dan menyerang saraf serta otot (gejalanya bisa berupa rahang kaku dan sulit membuka mulut). Luka harus dicuci dengan air bersih mengalir dan segera diperiksakan ke puskesmas untuk mendapatkan suntikan tetanus.',
-                'available_endings' => $sixEndings,
-                'is_active' => true,
-            ],
-            [
-                'case_code' => 'KASUS-03',
-                'page_number' => 27,
-                'marker_name' => 'Marker_Bab_3',
-                'title' => 'Bab 3: Kawat di Pagar',
-                'object_3d_name' => 'Objek 3D Tekanan & Jahitan - Luka Robek Lengan',
-                'description' => 'Lengan Rafi tersangkut kawat tajam saat membantu Kak Dina membersihkan kebun sehingga darah keluar cukup banyak. Pemain memilih menekan luka dengan kain bersih, menjahit di puskesmas, dan merawat luka.',
-                'info_text' => 'Penjelasan 3D Bab 3 (Kawat di Pagar): Pada luka robek besar dengan perdarahan deras, luka harus ditekan dengan kain bersih dan dibebat terlebih dahulu agar darah berkurang sebelum bekuan sempat terbentuk. Setelah itu, luka perlu segera dibersihkan dan dijahit oleh perawat di puskesmas agar tepi luka menyatu, bekuan darah bertahan kokoh, dan terhindar dari kuman.',
-                'available_endings' => $sixEndings,
-                'is_active' => true,
-            ],
-        ];
-
-        $caseModels = [];
-        foreach ($cases as $caseData) {
-            $caseModels[$caseData['case_code']] = GameCase::updateOrCreate(
-                ['case_code' => $caseData['case_code']],
-                $caseData
+        if ($firstPage !== null) {
+            PlayerScan::updateOrCreate(
+                ['user_id' => $player->id, 'game_case_id' => $firstPage->id],
+                [
+                    'first_scanned_at' => now()->subMinutes(10),
+                    'last_scanned_at' => now(),
+                    'scan_count' => 1,
+                ]
             );
         }
-
-        PlayerProgress::updateOrCreate(
-            ['user_id' => $player->id, 'game_case_id' => $caseModels['KASUS-01']->id],
-            [
-                'ending_achieved' => 'Ending Baik 1 - Sembuh bersih (Penolong Cepat)',
-                'notes' => 'Membersihkan luka dengan air mengalir, menutup kasa tepat di atas luka, dan rutin merawat luka.',
-                'played_at' => now(),
-            ]
-        );
-
-        PlayerScan::updateOrCreate(
-            ['user_id' => $player->id, 'game_case_id' => $caseModels['KASUS-01']->id],
-            [
-                'first_scanned_at' => now()->subMinutes(10),
-                'last_scanned_at' => now(),
-                'scan_count' => 1,
-            ]
-        );
     }
 }

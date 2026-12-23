@@ -12,7 +12,7 @@ class PlugitCaseController extends Controller
     {
         $cases = GameCase::orderByRaw('page_number IS NULL, page_number ASC')
             ->orderBy('case_code')
-            ->paginate(10);
+            ->paginate(12);
 
         return view('pages.plugit.cases.index', compact('cases'));
     }

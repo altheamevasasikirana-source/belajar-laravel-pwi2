@@ -35,29 +35,29 @@ class PlugitIntegrationTest extends TestCase
         // Ambil daftar halaman buku dan detail berdasarkan marker_name
         $this->getJson('/api/plugit/cases')
             ->assertStatus(200)
-            ->assertJsonCount(3, 'data');
+            ->assertJsonCount(24, 'data');
 
-        $this->getJson('/api/plugit/cases/Marker_Bab_2')
+        $this->getJson('/api/plugit/cases/Hal16')
             ->assertStatus(200)
-            ->assertJsonPath('data.case_code', 'KASUS-02')
-            ->assertJsonPath('data.page_number', 20);
+            ->assertJsonPath('data.case_code', 'HAL-16')
+            ->assertJsonPath('data.page_number', 16);
 
         // Catat scan halaman (termasuk dengan scanned_at dari antrean offline)
         $this->withHeader('Authorization', 'Bearer ' . $token)
             ->postJson('/api/plugit/scan', [
-                'marker_name' => 'Marker_Bab_1',
+                'marker_name' => 'Hal15',
                 'scanned_at' => '2026-12-23T08:00:00Z',
             ])
             ->assertStatus(200)
-            ->assertJsonPath('data.page_number', 10)
+            ->assertJsonPath('data.page_number', 15)
             ->assertJsonPath('data.scan_count', 1);
 
         $this->withHeader('Authorization', 'Bearer ' . $token)
             ->postJson('/api/plugit/scan', [
-                'marker_name' => 'Marker_Bab_2',
+                'marker_name' => 'Hal16',
             ])
             ->assertStatus(200)
-            ->assertJsonPath('data.page_number', 20)
+            ->assertJsonPath('data.page_number', 16)
             ->assertJsonPath('data.scan_count', 1);
 
         $player = User::where('username', $username)->firstOrFail();
@@ -87,7 +87,7 @@ class PlugitIntegrationTest extends TestCase
         $this->get('/plugit/players/' . $player->id . '/riwayat')
             ->assertStatus(200)
             ->assertSee('Riwayat Scan')
-            ->assertSee('10');
+            ->assertSee('15');
 
         // Tambah & edit halaman buku beserta nomor halaman
         $this->post('/plugit/cases', [
