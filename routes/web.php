@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Plugit\PlugitAccountController;
 use App\Http\Controllers\Plugit\PlugitAuthController;
 use App\Http\Controllers\Plugit\PlugitCaseController;
 use App\Http\Controllers\Plugit\PlugitDashboardController;
@@ -20,6 +21,9 @@ Route::prefix('plugit')->name('plugit.')->group(function () {
 
     Route::middleware('plugit.admin')->group(function () {
         Route::get('/', [PlugitDashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/akun', [PlugitAccountController::class, 'edit'])->name('account.edit');
+        Route::put('/akun', [PlugitAccountController::class, 'update'])->middleware('throttle:6,1')->name('account.update');
 
         Route::get('/players', [PlugitPlayerController::class, 'index'])->name('players.index');
         Route::get('/players/{id}/riwayat', [PlugitPlayerController::class, 'riwayat'])->name('players.riwayat');

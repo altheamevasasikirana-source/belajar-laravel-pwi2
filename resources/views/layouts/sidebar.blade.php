@@ -18,6 +18,12 @@
             'active' => request()->is('plugit/players*'),
             'icon' => 'M16 19v-1a4 4 0 00-4-4H6a4 4 0 00-4 4v1M9 11a4 4 0 100-8 4 4 0 000 8zm8-5a3 3 0 010 6',
         ],
+        [
+            'label' => 'Pengaturan Akun',
+            'href' => '/plugit/akun',
+            'active' => request()->is('plugit/akun*'),
+            'icon' => 'M12 12a4 4 0 100-8 4 4 0 000 8zm-7 8a7 7 0 0114 0',
+        ],
     ];
 @endphp
 
