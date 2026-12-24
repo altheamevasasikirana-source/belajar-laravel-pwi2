@@ -118,6 +118,35 @@ class AuthApiController extends Controller
         ], 200);
     }
 
+    /**
+     * PUT/PATCH /api/plugit/me
+     * Pemain mengubah namanya sendiri.
+     */
+    public function update(Request $request): JsonResponse
+    {
+        $validator = Validator::make($request->all(), [
+            'name' => 'required|string|max:100',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+                'data' => null,
+            ], 422);
+        }
+
+        $user = $request->user();
+        $user->update(['name' => trim($request->input('name'))]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Nama pemain berhasil diubah',
+            'data' => ['user' => $this->formatUser($user)],
+        ], 200);
+    }
+
     public function logout(Request $request): JsonResponse
     {
         $user = $request->user();

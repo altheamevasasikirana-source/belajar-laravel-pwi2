@@ -35,8 +35,10 @@ Route::prefix('plugit')->name('api.plugit.')->group(function () {
     Route::middleware('plugit.token')->group(function () {
         Route::get('/me', [AuthApiController::class, 'me'])->name('me');
         Route::post('/logout', [AuthApiController::class, 'logout'])->name('logout');
+        Route::match(['put', 'patch'], '/me', [AuthApiController::class, 'update'])->name('me.update');
         Route::get('/progress', [ProgressApiController::class, 'index'])->name('progress.index');
         Route::post('/progress', [ProgressApiController::class, 'store'])->name('progress.store');
         Route::post('/scan', [ScanApiController::class, 'store'])->name('scan.store');
+        Route::delete('/scan/{markerName}', [ScanApiController::class, 'destroy'])->name('scan.destroy');
     });
 });

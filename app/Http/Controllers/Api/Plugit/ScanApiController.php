@@ -73,4 +73,33 @@ class ScanApiController extends Controller
             ],
         ], 200);
     }
+
+    /**
+     * DELETE /api/plugit/scan/{markerName}
+     * Pemain menghapus riwayat scan miliknya sendiri untuk satu halaman.
+     */
+    public function destroy(Request $request, string $markerName): JsonResponse
+    {
+        $scan = PlayerScan::where('user_id', $request->user()->id)
+            ->whereHas('gameCase', function ($query) use ($markerName) {
+                $query->whereRaw('LOWER(marker_name) = ?', [strtolower($markerName)]);
+            })
+            ->first();
+
+        if (!$scan) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Riwayat scan tidak ditemukan.',
+                'data' => null,
+            ], 404);
+        }
+
+        $scan->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Riwayat scan berhasil dihapus',
+            'data' => null,
+        ], 200);
+    }
 }
