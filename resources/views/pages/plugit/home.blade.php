@@ -86,9 +86,9 @@ footer b{color:var(--biru)}
         <h1><img class="judul" src="{{ asset('images/beranda-judul.png') }}" alt="PLUG IT! Stop the Bleeding, Save the Body"></h1>
         <p>Buku cerita dengan Augmented Reality (AR). Arahkan kamera HP ke halaman buku, lalu objek 3D muncul di layar.</p>
         <a class="btn btn-merah" href="#cara-main">Lihat cara memainkannya</a>
-        {{-- TEMPEL LINK GOOGLE DRIVE di antara tanda kutip baris di bawah --}}
+        
         @php($linkDrive = '')
-        <a class="btn" href="{{ $linkDrive ?: '#' }}" target="_blank" rel="noopener">Download Aplikasi &amp; Buku</a>
+        <a class="btn" href="{{ $linkDrive ?: 'https://drive.google.com/drive/folders/1quFJy_Dwks8Ok34xMW53fjxn7z5TL4Gv?usp=sharing' }}" target="_blank" rel="noopener">Download Aplikasi &amp; Buku</a>
     </div>
     <img class="sampul" src="{{ asset('images/beranda-sampul.jpg') }}" alt="Sampul buku PLUG IT!">
 </section>
