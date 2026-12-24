@@ -8,10 +8,8 @@ use App\Http\Controllers\Plugit\PlugitMaterialController;
 use App\Http\Controllers\Plugit\PlugitPlayerController;
 use Illuminate\Support\Facades\Route;
 
-// Halaman utama langsung diarahkan ke panel PLUG IT
-Route::get('/', function () {
-    return redirect('/plugit');
-});
+// Halaman utama: beranda pengenalan PLUG IT (bisa dilihat tanpa login)
+Route::view('/', 'pages.plugit.home')->name('home');
 
 // Panel Admin Game AR PLUG IT (terhubung ke database & REST API Unity)
 Route::prefix('plugit')->name('plugit.')->group(function () {

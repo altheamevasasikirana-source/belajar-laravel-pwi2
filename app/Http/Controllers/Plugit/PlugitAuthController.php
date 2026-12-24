@@ -58,6 +58,6 @@ class PlugitAuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/plugit/login')->with('message', 'Anda telah logout dari panel admin.');
+        return redirect('/');
     }
 }
