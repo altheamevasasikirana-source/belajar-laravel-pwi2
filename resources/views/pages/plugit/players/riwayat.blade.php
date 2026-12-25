@@ -6,7 +6,7 @@
 <div class="mb-6">
     <a href="/plugit/players" class="text-sm font-bold text-plug-blue hover:underline">← Kembali ke daftar pemain</a>
     <h1 class="mt-2 font-display text-3xl font-bold text-plug-blue">{{ $player->name }}</h1>
-    <p class="text-plug-muted">{{ '@' . ($player->username ?? '-') }} · terdaftar {{ $player->created_at?->format('d M Y') }}</p>
+    <p class="text-plug-muted">{{ '@' . ($player->username ?? '-') }} · terdaftar {{ $player->created_at?->timezone('Asia/Jakarta')->format('d M Y') }}</p>
 </div>
 
 <div class="mb-8 grid grid-cols-2 gap-4">
@@ -46,8 +46,8 @@
                             <span class="rounded-full bg-plug-navy px-2.5 py-0.5 font-display text-xs font-bold text-white">{{ $scan->gameCase?->case_code ?? '-' }}</span>
                         </td>
                         <td class="px-4 py-3 font-bold md:px-6">{{ $scan->gameCase?->title ?? '-' }}</td>
-                        <td class="hidden whitespace-nowrap px-4 py-3 text-plug-muted md:table-cell md:px-6">{{ $scan->first_scanned_at?->format('d M Y H:i') ?? '-' }}</td>
-                        <td class="whitespace-nowrap px-4 py-3 text-plug-muted md:px-6">{{ $scan->last_scanned_at?->format('d M Y H:i') ?? '-' }}</td>
+                        <td class="hidden whitespace-nowrap px-4 py-3 text-plug-muted md:table-cell md:px-6">{{ $scan->first_scanned_at?->timezone('Asia/Jakarta')->format('d M Y H:i') ?? '-' }}</td>
+                        <td class="whitespace-nowrap px-4 py-3 text-plug-muted md:px-6">{{ $scan->last_scanned_at?->timezone('Asia/Jakarta')->format('d M Y H:i') ?? '-' }}</td>
                         <td class="px-4 py-3 md:px-6">{{ $scan->scan_count }}x</td>
                     </tr>
                 @empty

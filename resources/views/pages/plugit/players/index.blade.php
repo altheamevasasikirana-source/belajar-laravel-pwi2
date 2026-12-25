@@ -46,7 +46,7 @@
                             <span class="rounded-full bg-plug-blue-soft px-3 py-1 text-xs font-bold text-plug-blue">{{ $player->scans->count() }} halaman dibuka</span>
                             <p class="mt-1 text-xs text-plug-muted">Terakhir di halaman: <strong class="text-plug-ink">{{ $terakhir ?? '-' }}</strong></p>
                         </td>
-                        <td class="hidden whitespace-nowrap px-4 py-3 md:table-cell md:px-6 text-plug-muted">{{ $player->created_at?->format('d M Y') }}</td>
+                        <td class="hidden whitespace-nowrap px-4 py-3 md:table-cell md:px-6 text-plug-muted">{{ $player->created_at?->timezone('Asia/Jakarta')->format('d M Y') }}</td>
                         <td class="px-4 py-3 md:px-6">
                             <div class="flex flex-wrap items-center gap-2">
                                 <a href="/plugit/players/{{ $player->id }}/riwayat" class="rounded-full border-2 border-plug-line px-3 py-1 text-xs font-bold hover:border-plug-blue hover:text-plug-blue">Riwayat</a>
